@@ -89,10 +89,10 @@ class Stock_rumor :
         if time_diff == "days" :
             return elts[0]
         if time_diff == "hours" :
-            return elts[0] + " " + hours[0]
+            return elts[0] + " " + hours[0] + ":0:0"
         
         if time_diff == "minutes" :
-            return elts[0] + " " + hours[0] + ":" + hours[1]
+            return elts[0] + " " + hours[0] + ":" + hours[1] + ":0"
         
         if time_diff == "seconds" :
             return self.day_string
