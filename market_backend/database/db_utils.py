@@ -45,39 +45,40 @@ def insert_historical(ticker: str, df: pd.DataFrame, interval: str):
         session.close()
         return
 
-    #Gestion du MultiIndex possible de yfinance
+    # --- Gestion du MultiIndex de yfinance ---
     if isinstance(df.columns, pd.MultiIndex):
-        df.columns = [col[0] if col[0] else col[1] for col in df.columns]
+        # Cas yfinance classique : niveau 0 = type de prix, niveau 1 = ticker
+        df.columns = [col[0].capitalize() for col in df.columns]  # Open, High, Low, Close, Volume
+    else:
+        df.columns = [col.capitalize() for col in df.columns]
 
-    # Si la colonne datetime n’existe pas, on la recrée depuis l’index
+    # --- Si la colonne datetime n’existe pas, on la recrée depuis l’index ---
     if "Datetime" not in df.columns and "Date" not in df.columns:
         df.reset_index(inplace=True)
 
-    # Normaliser le nom de la colonne de date
+    # --- Normaliser la colonne de date ---
     if "Date" in df.columns:
         df.rename(columns={"Date": "Datetime"}, inplace=True)
 
-    # Nettoyer les colonnes manquantes
-    expected_cols = ["Datetime", "Open", "High", "Low", "Close", "Volume"]
-    for col in expected_cols:
-        if col not in list(df.columns):
-            df[col] = None
-
-    # Filtrer les lignes sans datetime
-    #print(df.columns)
     df = df.dropna(subset=["Datetime"])
 
     inserted = 0
     for _, row in df.iterrows():
         try:
+            open_ = float(row["Open"]) if pd.notna(row["Open"]) else 0.0
+            high_ = float(row["High"]) if pd.notna(row["High"]) else 0.0
+            low_ = float(row["Low"]) if pd.notna(row["Low"]) else 0.0
+            close_ = float(row["Close"]) if pd.notna(row["Close"]) else 0.0
+            volume_ = int(row["Volume"]) if pd.notna(row["Volume"]) else 0
+
             session.add(HistoricalPrice(
                 asset_id=asset.id,
                 datetime=pd.to_datetime(row["Datetime"]),
-                open=float(row["Open"]) ,
-                high=float(row["High"]) ,
-                low=float(row["Low"]) ,
-                close=float(row["Close"]) ,
-                volume=int(row["Volume"]) ,
+                open=open_,
+                high=high_,
+                low=low_,
+                close=close_,
+                volume=volume_,
                 interval_type=IntervalEnum.day if interval == "1d" else IntervalEnum.minute
             ))
             inserted += 1
@@ -88,7 +89,6 @@ def insert_historical(ticker: str, df: pd.DataFrame, interval: str):
     session.commit()
     session.close()
     print(f"{inserted} lignes insérées pour {ticker} ({interval})")
-
 
 # --- Insert tick temps réel ---
 def insert_realtime_tick(msg: dict):
