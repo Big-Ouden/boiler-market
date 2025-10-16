@@ -5,10 +5,22 @@ import api.settings as settings
 from api.websocket import router as ws_router, broadcast_json_file
 import asyncio
 
+from fastapi.middleware.cors import CORSMiddleware
+
+
+
 app = FastAPI(title=settings.app_settings.APP_NAME)
 app.include_router(history_router)
 app.include_router(ws_router)
 
+#Autoriser CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], 
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Démarrer le watcher du fichier JSON en background
 @app.on_event("startup")
