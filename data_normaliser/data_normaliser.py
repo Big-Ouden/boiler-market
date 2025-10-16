@@ -4,12 +4,31 @@ import json
 stock_list = "NASDAQ"
 
 
-def get_comment_rumor(json_comment, type):
+# si message = "" : message de base
+# si message = "titre + qq chose" : comment
+# si comment = "qq chose" : subcomment
+def get_comment_rumor(json_comment, type, message = "", comment = ""):
+
+    # message de base
+    if "title" in json_comment :
+        blob = TextBlob(json_comment["title"] + "." + json_comment["body"])
+
+    # comment
+    if message != "" :
+        blob = TextBlob(message + "." + json_comment["body"])
+
+    # subcomment 
+    elif comment != "" :
+        blob = TextBlob(message + "." + comment + json_comment["body"])
     
-    blob = TextBlob(json_comment["body"])
+    else :
+        print("error ?")
+        print(json_comment)
+        return None 
+
     sentiment = blob.sentiment
-    score = int(json_comment["score"])
-    date = json_comment["date"]
+    score = json_comment["score"]
+    date = int(json_comment["date"])
 
     # reliability = mieux si objectif
     reliability = score * (1.5-sentiment.subjectivity)
@@ -28,12 +47,18 @@ class Reddit_data_normalizer:
     def to_stock_rumors(self) :
         rumors = []
 
-        title_blob = TextBlob(self.json_data["body"])
+        rumors.append(get_comment_rumor(self.json_data, self.stock_type))
 
+        comments_list = self.json_data["comments"]
+        message = self.json_data["title"] + self.json_data["body"]
+        for comment in comments_list :
+            rumors.append(get_comment_rumor(comment, self.stock_type, message))
 
+            subcomments_list = comment["subcomments"]
+            for subcomment in subcomments_list :
+                rumors.append(get_comment_rumor(subcomment, self.stock_type, message, comment["body"]))
 
         return rumors
-
 
 
 
