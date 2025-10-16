@@ -1,5 +1,6 @@
 from textblob import TextBlob
 import json
+from time import strftime, localtime
 
 stock_list = "NASDAQ"
 
@@ -69,6 +70,7 @@ class Stock_rumor :
         self.date = date # date
         self.polarity = polarity # négatif : pas cool, positif : cool
         self.reliability = reliability # score (peut être négatif) ~ pondération
+        self.day_string= strftime('%Y-%m-%d %H:%M:%S', localtime(date))
 
     def get_json(self):
         json_object = {}
@@ -77,3 +79,21 @@ class Stock_rumor :
         json_object["polarity"] = self.polarity
         json_object["reliability"] = self.reliability
         return json_object
+    
+    def print(self):
+        print(f'Stock_rumor({self.day_string}, polarity={self.polarity}, reliability={self.reliability})')
+
+    def get_time(self, time_diff="days"):
+        elts = self.day_string.split(" ")
+        hours = (elts[1]).split(":")
+        if time_diff == "days" :
+            return elts[0]
+        if time_diff == "hours" :
+            return elts[0] + " " + hours[0]
+        
+        if time_diff == "minutes" :
+            return elts[0] + " " + hours[0] + ":" + hours[1]
+        
+        if time_diff == "seconds" :
+            return self.day_string
+        

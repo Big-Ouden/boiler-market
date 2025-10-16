@@ -31,7 +31,7 @@ class Loading_bar :
                 time_remaining = f'{time_remaining}s'
         if int(self.ratio) == 1 :
             sys.stdout.write(f"\rprogress : [{bar}] {int(self.ratio*1000)/10}%                                                                \n")
-            sys.stdout.write("Done !")
+            sys.stdout.write("Done !\n")
 
         elif current != "" :
             sys.stdout.write(f"\rprogress : [{bar}] {int(self.ratio*1000)/10}% | time left : {time_remaining} | trying : {current}            ")
