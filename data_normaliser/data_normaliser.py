@@ -2,15 +2,31 @@ from textblob import TextBlob
 import json
 from time import strftime, localtime
 from sentiment_analyzer import Sentiment_analyzer
+from gemini_wrapper import Gemini_wrapper
 
 stock_list = "NASDAQ"
 
+mode = "IA"
+
+def get_ia_comment_rumor(json_comment):
+
+    filtered_json_comment = {}
+    filtered_json_comment["title"] = json_comment["title"]
+    filtered_json_comment["body"] = json_comment["body"]
+    filtered_json_comment["comments"] = json_comment["comments"]
+
+    prompt = "Here is a reddit message and comments in json form, about the NASDAQ100 index. I want you to send me a score between -1 and 1, analyzing the sentiment on the NASDAQ100. Give me no justification, only the score : "
+    text = json.dumps(filtered_json_comment)
+    response  = Gemini_wrapper.request(prompt+text)
+    response = json.loads(response)
+    score = float(response["candidates"][0]["content"]["parts"][0]["text"])
+    print(score)
 
 # si message = "" : message de base
 # si message = "titre + qq chose" : comment
 # si comment = "qq chose" : subcomment
 def get_comment_rumor(json_comment, type, message = "", comment = ""):
-
+    
     # message de base
     if "title" in json_comment.keys() :
         text = json_comment["title"] + "." + json_comment["body"]
@@ -48,10 +64,11 @@ class Reddit_data_normalizer:
     # renvoie une liste de Stock_rumor
     def to_stock_rumors(self) :
         rumors = []
-
+        #get_ia_comment_rumor(self.json_data)
         rumors.append(get_comment_rumor(self.json_data, self.stock_type))
 
         comments_list = self.json_data["comments"]
+
         message = self.json_data["title"] + self.json_data["body"]
         #print("\n\n\n\n")
         #print(f'score : {rumors[0].polarity} : {message}')

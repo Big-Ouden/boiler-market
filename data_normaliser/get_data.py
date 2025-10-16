@@ -31,9 +31,19 @@ for id in messages_id :
 
 aggregated = Stock_Rumor_Maths.aggregate(total_data, "hours")
 
+const = 1
 
+sorted_aggregated = sorted_dict = dict(sorted(aggregated.items(), key=lambda item: item[0]))
+
+integrals = {}
+
+current = const
+for key in sorted_aggregated.keys() :
+    current += sorted_aggregated[key]
+    integrals[key] = current
 
 with open("output.json", "w+") as f :
-
-
     f.write(json.dumps(aggregated)+'\n')
+
+with open("output_integrals.json", "w+") as f :
+    f.write(json.dumps(integrals))
