@@ -10,11 +10,11 @@ stock_list = "NASDAQ"
 def get_comment_rumor(json_comment, type, message = "", comment = ""):
 
     # message de base
-    if "title" in json_comment :
+    if "title" in json_comment.keys() :
         blob = TextBlob(json_comment["title"] + "." + json_comment["body"])
 
     # comment
-    if message != "" :
+    elif message != "" :
         blob = TextBlob(message + "." + json_comment["body"])
 
     # subcomment 
@@ -39,8 +39,8 @@ def get_comment_rumor(json_comment, type, message = "", comment = ""):
 # classe pour traiter le json scrappé de reddit
 class Reddit_data_normalizer: 
 
-    def __init__(self, json_raw, stock):
-        self.json_data = json.loads(json_raw)
+    def __init__(self, json_data, stock):
+        self.json_data = json_data
         self.stock_type = stock
 
     # renvoie une liste de Stock_rumor
@@ -70,4 +70,10 @@ class Stock_rumor :
         self.polarity = polarity # négatif : pas cool, positif : cool
         self.reliability = reliability # score (peut être négatif) ~ pondération
 
-    
+    def get_json(self):
+        json_object = {}
+        json_object["stock_type"] = self.stock_type
+        json_object["date"] = self.date
+        json_object["polarity"] = self.polarity
+        json_object["reliability"] = self.reliability
+        return json_object
