@@ -70,21 +70,33 @@ def get_realtime(ticker:str, last_minutes: int = 1):
 async def websocket_realtime(websocket: WebSocket, ticker: str):
     await websocket.accept()
     session = SessionLocal()
+    last_sent_time = None
     try:
         while True:
-            since = datetime.now() - timedelta(seconds=5)
-            ticks = session.query(RealtimeTick).filter(
+            since = datetime.now() - timedelta(seconds=30)
+            query = session.query(RealtimeTick).filter(
                 RealtimeTick.asset.has(ticker=ticker),
                 RealtimeTick.datetime >= since
-            ).order_by(RealtimeTick.datetime.asc()).all()
-            for tick in ticks:
+            ).order_by(RealtimeTick.datetime.asc())
+
+            ticks = query.all()
+
+            # Ne renvoyer que les ticks plus récents que le dernier envoyé
+            new_ticks = [t for t in ticks if not last_sent_time or t.datetime > last_sent_time]
+
+            for tick in new_ticks:
                 await websocket.send_json({
-                    "datetime" : tick.datetime,
+                    "datetime": tick.datetime.isoformat(),
                     "price": tick.price,
                     "volume": tick.day_volume,
                     "change": tick.change,
                     "change_percent": tick.change_percent
                 })
+                last_sent_time = tick.datetime
+
             await asyncio.sleep(1)
-    except Exception:
+    except Exception as e:
+        print(f"⚠️ WebSocket {ticker} fermé : {e}")
+    finally:
         session.close()
+

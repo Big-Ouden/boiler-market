@@ -29,8 +29,8 @@ for ticker in TICKERS:
 print("\nTéléchargement et insertion de l'historique (1 mois, interval 1d)...")
 for ticker in TICKERS:
     try:
-        df = yf.download(ticker, period="1mo", interval="1d", progress=False)
-        print(f"DF: {df}")
+        df = yf.download(ticker, period="1mo", interval="1d", progress=False, auto_adjust=False)
+        #print(f"DF: {df}")
 
         if not df.empty:
             df.reset_index(inplace=True)
