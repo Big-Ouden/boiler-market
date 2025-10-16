@@ -1,7 +1,18 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 
-export default function MultiChart({ data }: any) { //TODO : TYPE IT 
+type DataPoint = {
+  date: Date;
+  data1: number;
+  data2: number
+};
+
+type MultiChartProps = {
+  data: DataPoint[]; 
+};
+
+
+export default function MultiChart({ data }: MultiChartProps) {  
 
 
   return (
@@ -49,8 +60,8 @@ export default function MultiChart({ data }: any) { //TODO : TYPE IT
         />
 
         <Tooltip />
-        <Line yAxisId="left" type="linear" dataKey="pv" stroke="#8884d8" activeDot={{ r: 8 }} />
-        <Line yAxisId="right" type="linear" dataKey="uv" stroke="#63f33fff" activeDot={{ r: 8 }} />
+        <Line yAxisId="left" type="linear" dataKey="data1" stroke="#8884d8" activeDot={{ r: 8 }} />
+        <Line yAxisId="right" type="linear" dataKey="data2" stroke="#63f33fff" activeDot={{ r: 8 }} />
       <Legend 
         verticalAlign="top" 
         align="center"          

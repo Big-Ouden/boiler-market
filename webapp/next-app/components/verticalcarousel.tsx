@@ -9,7 +9,7 @@ export default function VerticalCarousel() {
   const [messages, setMessages] = useState([]);
 
   useEffect(() => {
-    const ws = new WebSocket("ws://127.0.0.1:8000/ws/comments");
+    const ws = new WebSocket("ws://127.0.0.1:7000/ws/comments");
 
     ws.onopen = () => {
       console.log("✅ WebSocket connecté");
@@ -45,12 +45,13 @@ export default function VerticalCarousel() {
 
   return (
     <Swiper
+      key={messages.length}
       direction="vertical"
       slidesPerView={2}
       spaceBetween={15}
       loop={true}
       autoplay={{
-        delay: 2000,
+        delay: 5000,
         disableOnInteraction: false,
       }}
       modules={[Autoplay]}
