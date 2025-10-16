@@ -20,6 +20,6 @@ def optimised_json():
 # Endpoint GET simple   
 @router.get("/sentiments/{subject}")
 async def data(subject: str, response_class=ORJSONResponse):
-    with open("scraper/posts_week.json", "r", encoding="utf-8") as f:
+    with open("data_normaliser/output.json", "r", encoding="utf-8") as f:
         data = json.load(f)
     return data

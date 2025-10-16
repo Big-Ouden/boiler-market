@@ -8,7 +8,7 @@ router = APIRouter()
 clients: List[WebSocket] = []
 
 sent_keys = set()  # garde en mémoire les clés déjà envoyées
-
+sent_data = {}
 
 last_file_content = None  # contenu brut du fichier
 
@@ -25,7 +25,7 @@ async def websocket_endpoint(websocket: WebSocket):
         clients.remove(websocket)
 
 
-async def broadcast_json_diff_with_updates(file_path: str):
+async def broadcast_json_file(file_path: str):
     global sent_data
     while True:
         if os.path.exists(file_path):

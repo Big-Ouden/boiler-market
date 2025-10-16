@@ -14,7 +14,24 @@ app.include_router(ws_router)
 @app.on_event("startup")
 async def startup_event():
     asyncio.create_task(broadcast_json_file("scraper/posts.json"))
+    asyncio.create_task(run_external_script())
 
+
+async def run_external_script():
+    process = await asyncio.create_subprocess_exec(
+        "python3", "-u", "scraper/updater.py",
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE
+    )
+
+    # Lecture en continu des logs
+    async for line in process.stdout:
+        print("[UPDATER OUTPUT]:", line.decode().rstrip())
+
+    # Lecture des erreurs à la fin (optionnel)
+    stderr = await process.stderr.read()
+    if stderr:
+        print("[UPDATER ERROR]:", stderr.decode())
 
 @app.get("/")
 def root():
