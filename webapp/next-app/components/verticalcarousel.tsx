@@ -9,7 +9,7 @@ export default function VerticalCarousel() {
   const [messages, setMessages] = useState([]);
 
   useEffect(() => {
-    const ws = new WebSocket("ws://127.0.0.1:8000/ws/comments");
+    const ws = new WebSocket("ws://127.0.0.1:7000/ws/comments");
 
     ws.onopen = () => {
       console.log("✅ WebSocket connecté");
@@ -55,7 +55,7 @@ export default function VerticalCarousel() {
         disableOnInteraction: false,
       }}
       modules={[Autoplay]}
-      style={{ height: "600px" }}
+      style={{ height: "93%" }}
     >
       {messages.map((msg, index) => (
         <SwiperSlide key={index}>
@@ -73,7 +73,7 @@ export default function VerticalCarousel() {
 
               {/* Titre en truncate */}
               <h3
-                className="font-semibold mb-2 text-gray-100 text-base sm:text-lg md:text-xl leading-tight truncate"
+                className="font-semibold mb-1 text-gray-100 text-base sm:text-lg md:text-xl leading-tight truncate"
                 style={{ maxWidth: "100%" }}
                 title={msg.title} // montre le titre complet au hover
               >

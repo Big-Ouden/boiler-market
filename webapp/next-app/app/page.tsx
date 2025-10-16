@@ -100,20 +100,20 @@ export default function Home() {
 
   return (
     <section 
-      className="flex flex-col items-center justify-center gap-4 py-8 md:py-10 w-[85vw] h-[85vh]"
+      className="flex flex-col items-center justify-center gap-4 lg:py-2 md:py-2 w-[85vw] h-[85vh] "
     >
           
           <div className="flex flex-row items-center justify-center gap-10 w-full h-full">
             
-            <div className="flex flex-col items-center justify-center gap-5 w-full h-full">
-                <h2 className="text-white text-xl font-bold mb-4 ">What the market thinks about <span className="text-green-400">$NASDAQ</span></h2> 
+            <div className="bg-blue-970 flex flex-col items-center justify-center gap-5 w-full h-full rounded-xl shadow-lg border border-gray-700">
+                <h2 className="text-white text-xl font-bold mt-4 ">What the market thinks about <span className="text-green-400">$NASDAQ</span>.</h2> 
                {data.length > 0 ? (
                   <MultiChart data={data} />
                 ) : (
                   <p>Loading data…</p>
                 )}
             
-              <div className="bg-gray-800 rounded-lg">
+              <div className="bg-gray-900 rounded-lg p-1 mb-1 flex flex-row gap-4 justify-center shadow-md border border-gray-800">
                 
 
                 <LogoButton
@@ -133,14 +133,12 @@ export default function Home() {
                 />
               </div>
 
-
-              
             </div>      
             
-          <div className="w-1/3 h-full">
-            <h2 className="text-white text-xl font-bold mb-4 ">What the people think about <span className="text-green-400">$NASDAQ</span></h2> 
-            <VerticalCarousel/>
-          </div>
+            <div className="w-1/3 h-full bg-blue-970 rounded-lg p-4 shadow-md border border-gray-800">
+              <h2 className="text-white text-xl font-bold mb-4 ">What the people think about <span className="text-green-400">$NASDAQ</span>.</h2> 
+              <VerticalCarousel/>
+            </div>
 
           </div>
          
