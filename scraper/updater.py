@@ -20,6 +20,8 @@ TICKERS_FILE = "tickers.txt"
 SUBREDDITS = "investing+StockMarket+WallStreetbetsELITE+economy+wallstreetbets+options+Daytrading"
 SLEEP_BETWEEN_CHECKS = 1  # seconds between checks for new submissions
 SAVE_INTERVAL = 1  # save after every N new posts
+UPDATE_INTERVAL = 300  # seconds between updating existing posts (5 minutes)
+MAX_POST_AGE_FOR_UPDATE = 86400  # only update posts younger than 24 hours
 
 # === Helper functions ===
 def load_json(filename, default):
@@ -67,17 +69,63 @@ def get_all_comments(submission):
         print(f"⚠️  Error loading comments: {e}")
         return []
 
+def update_existing_posts(posts_data):
+    """Update comments and scores for existing posts"""
+    current_time = time.time()
+    updated_count = 0
+    
+    for post_id, post_data in list(posts_data.items()):
+        # Skip posts older than MAX_POST_AGE_FOR_UPDATE
+        post_age = current_time - post_data['date']
+        if post_age > MAX_POST_AGE_FOR_UPDATE:
+            continue
+        
+        try:
+            submission = reddit.submission(id=post_id)
+            old_comment_count = len(post_data.get('comments', []))
+            new_comments = get_all_comments(submission)
+            
+            if len(new_comments) > old_comment_count:
+                post_data['comments'] = new_comments
+                post_data['num_comments'] = submission.num_comments
+                post_data['score'] = submission.score
+                post_data['last_updated'] = current_time
+                post_data['last_updated_readable'] = datetime.fromtimestamp(current_time).strftime('%Y-%m-%d %H:%M:%S')
+                updated_count += 1
+                print(f"🔄 Updated {post_id}: {old_comment_count} → {len(new_comments)} comments")
+            
+            time.sleep(2)  # Be respectful to API
+            
+        except Exception as e:
+            print(f"⚠️  Error updating post {post_id}: {e}")
+            continue
+    
+    if updated_count > 0:
+        save_json(OUTPUT_FILE, posts_data)
+        print(f"💾 Saved updates for {updated_count} posts")
+    
+    return updated_count
+
 # === Main real-time loop ===
 def main():
-    print("🚀 Starting real-time Reddit monitor...")
+    print("🚀 Starting real-time Reddit monitor with comment updates...")
     tickers = load_tickers()
     posts_data = load_json(OUTPUT_FILE, {})
     subreddit = reddit.subreddit(SUBREDDITS)
     
     new_post_count = 0
+    last_update_time = time.time()
 
     while True:
         try:
+            # Check if it's time to update existing posts
+            current_time = time.time()
+            if current_time - last_update_time >= UPDATE_INTERVAL:
+                print("\n🔄 Checking existing posts for new comments...")
+                update_existing_posts(posts_data)
+                last_update_time = current_time
+                print("✅ Update check complete. Resuming new post monitoring...\n")
+            
             for submission in subreddit.stream.submissions(skip_existing=True):
                 if submission.id in posts_data:
                     continue
@@ -99,6 +147,8 @@ def main():
                     "author": str(submission.author) if submission.author else "[deleted]",
                     "num_comments": submission.num_comments,
                     "comments": get_all_comments(submission),
+                    "last_updated": submission.created_utc,
+                    "last_updated_readable": datetime.fromtimestamp(submission.created_utc).strftime('%Y-%m-%d %H:%M:%S'),
                 }
 
                 posts_data[submission.id] = post_entry
@@ -110,6 +160,14 @@ def main():
                     print(f"💾 Saved {len(posts_data)} total posts")
 
                 time.sleep(SLEEP_BETWEEN_CHECKS)
+                
+                # Check if it's time to update existing posts
+                current_time = time.time()
+                if current_time - last_update_time >= UPDATE_INTERVAL:
+                    print("\n🔄 Checking existing posts for new comments...")
+                    update_existing_posts(posts_data)
+                    last_update_time = current_time
+                    print("✅ Update check complete. Resuming new post monitoring...\n")
 
         except TooManyRequests:
             print("⏸️  Rate limited. Sleeping for 2 minutes...")
@@ -120,4 +178,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
