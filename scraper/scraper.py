@@ -18,7 +18,7 @@ reddit = praw.Reddit(
 OUTPUT_FILE = "posts.json"
 PROGRESS_FILE = "progress.json"
 TICKERS_FILE = "tickers.txt"  # One ticker per line
-SUBREDDITS = "wallstreetbets+stocks+investing"
+SUBREDDITS = "investing+StockMarket+WallStreetbetsELITE+economy+wallstreetbets+options+Daytrading"
 SEARCH_MONTHS_BACK = 1  # How many months back to search
 BATCH_SIZE = 100  # Posts per batch
 SLEEP_BETWEEN_POSTS = 2  # seconds between processing each post
@@ -152,7 +152,7 @@ def main():
             submissions = subreddit.search(
                 query,
                 sort="new",
-                time_filter="week",  # Reddit's built-in filter
+                time_filter="day",  # Reddit's built-in filter
                 limit=None  # Get all results
             )
             
