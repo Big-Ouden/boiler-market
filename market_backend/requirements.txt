@@ -1,0 +1,7 @@
+kafka
+yfinance
+pandas
+sqlalchemy
+fastapi
+uvicorn[standard]
+psycopg2-binary
