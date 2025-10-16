@@ -45,9 +45,9 @@ def insert_historical(ticker: str, df: pd.DataFrame, interval: str):
         session.close()
         return
 
-    # Gestion du MultiIndex possible de yfinance
+    #Gestion du MultiIndex possible de yfinance
     if isinstance(df.columns, pd.MultiIndex):
-        df.columns = [col[1] if col[1] else col[0] for col in df.columns]
+        df.columns = [col[0] if col[0] else col[1] for col in df.columns]
 
     # Si la colonne datetime n’existe pas, on la recrée depuis l’index
     if "Datetime" not in df.columns and "Date" not in df.columns:
@@ -60,10 +60,11 @@ def insert_historical(ticker: str, df: pd.DataFrame, interval: str):
     # Nettoyer les colonnes manquantes
     expected_cols = ["Datetime", "Open", "High", "Low", "Close", "Volume"]
     for col in expected_cols:
-        if col not in df.columns:
+        if col not in list(df.columns):
             df[col] = None
 
     # Filtrer les lignes sans datetime
+    #print(df.columns)
     df = df.dropna(subset=["Datetime"])
 
     inserted = 0
