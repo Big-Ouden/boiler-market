@@ -152,7 +152,7 @@ def main():
             submissions = subreddit.search(
                 query,
                 sort="new",
-                time_filter="day",  # Reddit's built-in filter
+                time_filter="week",  # Reddit's built-in filter
                 limit=None  # Get all results
             )
             

@@ -25,8 +25,8 @@ async def websocket_endpoint(websocket: WebSocket):
         clients.remove(websocket)
 
 
-async def broadcast_json_file(file_path: str):
-    global sent_keys
+async def broadcast_json_diff_with_updates(file_path: str):
+    global sent_data
     while True:
         if os.path.exists(file_path):
             try:
@@ -37,17 +37,19 @@ async def broadcast_json_file(file_path: str):
                 continue
 
             if isinstance(data, dict):
-                new_keys = set(data.keys()) - sent_keys  # détecte les nouvelles entrées
-                for key in new_keys:
-                    item = data[key]
-                    disconnected = []
-                    for client in clients:
-                        try:
-                            await client.send_json(item)  # envoie uniquement la nouvelle entrée
-                        except Exception:
-                            disconnected.append(client)
-                    for d in disconnected:
-                        clients.remove(d)
-                    sent_keys.add(key)
+                for key, item in data.items():
+                    # si c'est nouveau ou mis à jour
+                    if key not in sent_data or item != sent_data[key]:
+                        disconnected = []
+                        for client in clients:
+                            try:
+                                await client.send_json(item)
+                            except Exception:
+                                disconnected.append(client)
+                        for d in disconnected:
+                            clients.remove(d)
 
-        await asyncio.sleep(0.5)  # vérifie 2 fois par seconde
+                        # mise à jour du snapshot
+                        sent_data[key] = item
+
+        await asyncio.sleep(0.5)
