@@ -72,7 +72,7 @@ async def websocket_realtime(websocket: WebSocket, ticker: str):
     session = SessionLocal()
     try:
         while True:
-            since = datetime.now() - timedelta(seconds=5)
+            since = datetime.now() - timedelta(minutes=5)
             ticks = session.query(RealtimeTick).filter(
                 RealtimeTick.asset.has(ticker=ticker),
                 RealtimeTick.datetime >= since
