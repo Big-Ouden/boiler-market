@@ -52,7 +52,7 @@ def contains_ticker(text, tickers):
             text_upper.startswith(f"{ticker} ") or
             text_upper.endswith(f" {ticker}")):
             return True
-    return True
+    return False
 
 def get_all_comments(submission):
     try:
