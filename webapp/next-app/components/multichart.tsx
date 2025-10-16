@@ -2,6 +2,8 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsi
 
 
 export default function MultiChart({ data }: any) { //TODO : TYPE IT 
+
+
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart
@@ -15,10 +17,17 @@ export default function MultiChart({ data }: any) { //TODO : TYPE IT
       >
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis 
+        dataKey="date"
+        tickFormatter={(date) => {
+            const day = date.getDate();
+            const month = date.getMonth() + 1;
+            return `${day}/${month}`; 
+        }}
           label={{
-              value: "Time (day)", 
+              value: "Days", 
               position: "insideBottom", 
               offset: -5,
+              
             }}
         />
         <YAxis yAxisId="left" 
