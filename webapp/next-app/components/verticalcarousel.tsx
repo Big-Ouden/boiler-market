@@ -9,7 +9,7 @@ export default function VerticalCarousel() {
   const [messages, setMessages] = useState([]);
 
   useEffect(() => {
-    const ws = new WebSocket("ws://127.0.0.1:7000/ws/comments");
+    const ws = new WebSocket("ws://127.0.0.1:8000/ws/comments");
 
     ws.onopen = () => {
       console.log("✅ WebSocket connecté");
