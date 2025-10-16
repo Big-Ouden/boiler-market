@@ -17,9 +17,26 @@ last_file_content = None  # contenu brut du fichier
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
     clients.append(websocket)
+
+    # --- Envoie les 20 derniers éléments au moment de la connexion ---
+    file_path = "scraper/posts.json"
+    if os.path.exists(file_path):
+        try:
+            with open(file_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    # Prend les 20 derniers items triés par date si possible
+                    items = list(data.items())
+                    if len(items) > 20:
+                        items = items[-20:]
+                    for _, item in items:
+                        await websocket.send_json(item)
+        except Exception as e:
+            print(f"⚠️ Erreur d'envoi des derniers éléments : {e}")
+
+    # --- Boucle de maintien de connexion ---
     try:
         while True:
-            # Attend un peu pour ne pas spammer
             await asyncio.sleep(1)
     except WebSocketDisconnect:
         clients.remove(websocket)
