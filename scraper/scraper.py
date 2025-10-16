@@ -15,7 +15,7 @@ reddit = praw.Reddit(
 )
 
 # === Configuration ===
-OUTPUT_FILE = "posts.json"
+OUTPUT_FILE = "scraper/posts.json"
 PROGRESS_FILE = "progress.json"
 TICKERS_FILE = "tickers.txt"  # One ticker per line
 SUBREDDITS = "investing+StockMarket+WallStreetbetsELITE+economy+wallstreetbets+options+Daytrading"
