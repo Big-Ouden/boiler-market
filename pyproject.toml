@@ -15,6 +15,7 @@ deep-translator = "^1.11.4"
 pydantic = "^2.12.2"
 pydantic-settings = "^2.11.0"
 praw = "^7.8.1"
+pipeline = "^0.1.0"
 
 
 [build-system]

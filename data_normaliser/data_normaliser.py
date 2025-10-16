@@ -1,6 +1,7 @@
 from textblob import TextBlob
 import json
 from time import strftime, localtime
+from sentiment_analyzer import Sentiment_analyzer
 
 stock_list = "NASDAQ"
 
@@ -12,29 +13,29 @@ def get_comment_rumor(json_comment, type, message = "", comment = ""):
 
     # message de base
     if "title" in json_comment.keys() :
-        blob = TextBlob(json_comment["title"] + "." + json_comment["body"])
+        text = json_comment["title"] + "." + json_comment["body"]
 
     # comment
     elif message != "" :
-        blob = TextBlob(message + "." + json_comment["body"])
+        text = message + "." + json_comment["body"]
 
     # subcomment 
     elif comment != "" :
-        blob = TextBlob(message + "." + comment + json_comment["body"])
+        text = message + "." + comment + json_comment["body"]
     
     else :
         print("error ?")
         print(json_comment)
         return None 
 
-    sentiment = blob.sentiment
-    score = json_comment["score"]
+    sentiment = Sentiment_analyzer.analyze(text)
+    score = json_comment["score"]   
     date = int(json_comment["date"])
 
     # reliability = mieux si objectif
-    reliability = score * (1.5-sentiment.subjectivity)
+    reliability = score
 
-    return Stock_rumor(type, date, sentiment.polarity, reliability)
+    return Stock_rumor(type, date, sentiment["compound"], reliability)
 
 
 # classe pour traiter le json scrappé de reddit
@@ -52,12 +53,15 @@ class Reddit_data_normalizer:
 
         comments_list = self.json_data["comments"]
         message = self.json_data["title"] + self.json_data["body"]
+        #print("\n\n\n\n")
+        #print(f'score : {rumors[0].polarity} : {message}')
         for comment in comments_list :
             rumors.append(get_comment_rumor(comment, self.stock_type, message))
 
-            subcomments_list = comment["subcomments"]
-            for subcomment in subcomments_list :
-                rumors.append(get_comment_rumor(subcomment, self.stock_type, message, comment["body"]))
+            if "subcomments" in comment.keys() :
+                subcomments_list = comment["subcomments"]
+                for subcomment in subcomments_list :
+                    rumors.append(get_comment_rumor(subcomment, self.stock_type, message, comment["body"]))
 
         return rumors
 

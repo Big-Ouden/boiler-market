@@ -5,7 +5,7 @@ import json
 
 
 
-with open("../scraper/posts_week.json", "r") as f :
+with open("../scraper/posts.json", "r") as f :
     raw = f.read()
 
 json_data = json.loads(raw)
