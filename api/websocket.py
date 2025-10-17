@@ -26,10 +26,10 @@ async def websocket_endpoint(websocket: WebSocket):
                 if isinstance(data, dict):
                     items = list(data.items())
 
-                    # Filtrer les posts avec score >= 50
+                    # Filtrer les posts avec score >= 100
                     filtered = [
                         item for item in items
-                        if item[1].get("score", 0) >= 50
+                        if item[1].get("score", 0) >= 100
                     ]
 
                     # Trier par date décroissante (plus récents d'abord)
@@ -39,8 +39,8 @@ async def websocket_endpoint(websocket: WebSocket):
                         reverse=True
                     )
 
-                    # Prendre les 20 plus récents
-                    top_items = filtered[:20]
+                    # Prendre les 50 plus récents
+                    top_items = filtered[:50]
 
                     # Envoie au client
                     for _, item in top_items:
