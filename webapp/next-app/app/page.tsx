@@ -86,7 +86,7 @@ export default function Home() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await fetch("http://localhost:7000/sentiments/NASDAQ");
+        const res = await fetch("http://localhost:7000/sentiments/NDX");
         if (!res.ok) {
           throw new Error(`HTTP error: ${res.status}`);
         }
