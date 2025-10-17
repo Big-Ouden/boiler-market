@@ -78,7 +78,7 @@ def insert_historical(ticker: str, df: pd.DataFrame, interval: str):
                 low=float(row["Low"]) ,
                 close=float(row["Close"]) ,
                 volume=int(row["Volume"]) ,
-                interval_type=IntervalEnum.day if interval == "1d" else IntervalEnum.minute
+                interval_type=IntervalEnum.minute if interval == "1h" else IntervalEnum.minute
             ))
             inserted += 1
         except Exception as e:

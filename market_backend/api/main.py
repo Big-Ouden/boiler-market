@@ -4,9 +4,20 @@ from datetime import datetime, timedelta
 from database.db_utils import SessionLocal
 from database.models import Asset, HistoricalPrice, RealtimeTick
 from fastapi import FastAPI, WebSocket
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Market Data API")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "*"
+    ],  # Replace with your frontend URL
+    
+    allow_credentials=True,
+    allow_methods=["*"],  # Allows all methods (GET, POST, etc.)
+    allow_headers=["*"],  # Allows all headers
+)
 
 @app.get("/")
 def root():
@@ -23,15 +34,15 @@ def get_assets():
     ]
 
 @app.get("/historical/{ticker}")
-def get_historical(ticker: str, days: int = 7):
+def get_historical(ticker: str, days: int = 8):
     session = SessionLocal()
     since = datetime.now() - timedelta(days=days)
     asset = session.query(Asset).filter_by(ticker=ticker).first()
     if not asset:
+        print("no Ticker found")
         return {"Error: Ticker not found"}
     prices = session.query(HistoricalPrice).filter(
-        HistoricalPrice.asset_id == asset.id,
-        HistoricalPrice.datetime >= since 
+        HistoricalPrice.asset_id == asset.id
     ).all()
     session.close()
     return [

@@ -22,7 +22,7 @@ def fetch_historical(ticker: str):
     insert_historical(ticker, df_minute, interval="1m")
 
 if __name__ == "__main__":
-    tickers = ["AAPL", "MSFT", "TSLA"]  # Exemples
+    tickers = ["AAPL", "MSFT", "TSLA", "NDX"]  # Exemples
     for ticker in tickers:
         fetch_historical(ticker)
         print(f"Données historiques insérées pour {ticker}")

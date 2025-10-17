@@ -16,6 +16,7 @@ import VerticalCarousel from "@/components/verticalcarousel";
 import { useEffect, useState } from "react";
 
 
+
 type Message = {
   id: number;
   value: string;
@@ -83,14 +84,49 @@ export default function Home() {
         if (!res.ok) {
           throw new Error(`HTTP error: ${res.status}`);
         }
+
+        const res_stocks = await fetch("http://localhost:8000/historical/^NDX")
+        if (!res_stocks.ok) {
+          throw new Error(`HTTP error: ${res_stocks.status}`);
+        }
+
         const json = await res.json();
+        
+        const stocks = await res_stocks.json();
+
+        console.debug(stocks)
+        console.debug(json)
         const treatedData = Object.entries(json)
           .map(([date, data]) => ({
             date: new Date(date),
             data1: Number(data), 
-            data2: Number(data), //TODO Change with finance data
+            data2: Number(data)
           })).sort((a, b) => a.date.getTime() - b.date.getTime());
-        setData(treatedData);
+          
+        stocks.sort((a,b) => (a.datetime < b.datetime ? -1 : 1 ));
+        
+        console.debug(stocks);
+        const minLength = Math.min(treatedData.length, stocks.length);
+        let finalData : Array<DataPoint> = [];
+
+        for (let i = 0; i < minLength; i++)
+        { 
+          const newStr : string = stocks[i].datetime;
+          const time_string : string = newStr.replace("T", "");
+          const stock_time = new Date(time_string)
+          // il faut afficher seulement les trucs avec la meme date
+          if(treatedData[i].date.getTime() != (stock_time.getTime()- 30*60*1000)) // - 30 min
+          {
+            console.debug(stocks[i]);
+          }
+          finalData.push({
+          date: treatedData[i].date,
+          data1: treatedData[i].data1,
+          data2: stocks[i].open,
+        });
+        }
+
+        setData(finalData);
       } catch (err) {
         console.error("Error fetching data:", err);
       }

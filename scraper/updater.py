@@ -39,7 +39,7 @@ def save_json(filename, data):
 def load_tickers():
     if not os.path.exists(TICKERS_FILE):
         print(f"⚠️  {TICKERS_FILE} not found. Creating sample file...")
-        sample_tickers = ["AAPL", "MSFT", "GOOGL", "AMZN", "TSLA", "NVDA", "META"]
+        sample_tickers = ["AAPL", "MSFT", "GOOGL", "AMZN", "TSLA", "NVDA", "META", "NDX"]
         with open(TICKERS_FILE, "w") as f:
             f.write("\n".join(sample_tickers))
         return sample_tickers

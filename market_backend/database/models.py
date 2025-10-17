@@ -10,6 +10,7 @@ Base = declarative_base()
 class IntervalEnum(enum.Enum):
     day = "1d"
     minute = "1m"
+    hour = "1h"
 
 
 class Asset(Base):

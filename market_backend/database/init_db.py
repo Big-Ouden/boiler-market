@@ -5,7 +5,7 @@ from database.db_utils import init_db, insert_asset, insert_historical
 from sqlalchemy import create_engine, text
 
 # --- Liste des tickers à initialiser ---
-TICKERS = ["AAPL", "MSFT", "TSLA", "GOOG", "AMZN"]
+TICKERS = ["AAPL", "MSFT", "TSLA", "GOOG", "AMZN", "^NDX"]
 
 # --- URL de connexion (même que db_utils) ---
 DATABASE_URL = os.environ.get(
@@ -29,12 +29,12 @@ for ticker in TICKERS:
 print("\nTéléchargement et insertion de l'historique (1 mois, interval 1d)...")
 for ticker in TICKERS:
     try:
-        df = yf.download(ticker, period="1mo", interval="1d", progress=False, auto_adjust=False)
+        df = yf.download(ticker, period="1mo", interval="30m", progress=False, auto_adjust=False)
         #print(f"DF: {df}")
 
         if not df.empty:
             df.reset_index(inplace=True)
-            insert_historical(ticker, df, interval="1d")
+            insert_historical(ticker, df, interval="1h")
             print(f"Historique inséré pour {ticker} ({len(df)} lignes).")
         else:
             print(f"Aucun historique trouvé pour {ticker}.")

@@ -88,5 +88,5 @@ def start_realtime(tickers):
             reconnect_delay = min(reconnect_delay * 1.5, max_delay)
 
 if __name__ == "__main__":
-    tickers = ["AAPL", "MSFT", "TSLA"]
+    tickers = ["AAPL", "MSFT", "TSLA", "NDX"]
     start_realtime(tickers)
