@@ -3,9 +3,10 @@ import os
 import yfinance as yf
 from database.db_utils import init_db, insert_asset, insert_historical
 from sqlalchemy import create_engine, text
+from utils.utils import load_tickers
 
 # --- Liste des tickers à initialiser ---
-TICKERS = ["AAPL", "MSFT", "TSLA", "GOOG", "AMZN", "^NDX"]
+TICKERS = load_tickers()
 
 # --- URL de connexion (même que db_utils) ---
 DATABASE_URL = os.environ.get(
@@ -29,8 +30,10 @@ for ticker in TICKERS:
 print("\nTéléchargement et insertion de l'historique (1 mois, interval 1d)...")
 for ticker in TICKERS:
     try:
-        df = yf.download(ticker, period="1mo", interval="30m", progress=False, auto_adjust=False)
-        #print(f"DF: {df}")
+        df = yf.download(
+            ticker, period="1mo", interval="30m", progress=False, auto_adjust=False
+        )
+        # print(f"DF: {df}")
 
         if not df.empty:
             df.reset_index(inplace=True)
