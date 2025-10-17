@@ -13,6 +13,7 @@ type MultiChartProps = {
   showStocks?: boolean;
   showMean?: boolean;
   showSentiments?: boolean;
+  showPolymarket?: boolean;
 };
 
 function CustomTooltip({ active, payload, label }: any) {
@@ -46,7 +47,7 @@ function CustomTooltip({ active, payload, label }: any) {
   return null;
 }
 
-export default function MultiChart({ data, showMean=true, showSentiments=true, showStocks=true }: MultiChartProps, ) {
+export default function MultiChart({ data, showMean=true, showSentiments=true, showStocks=true, showPolymarket=true }: MultiChartProps, ) {
   
   const router = useRouter();
   let legends : Array<string> = [];
@@ -108,6 +109,7 @@ export default function MultiChart({ data, showMean=true, showSentiments=true, s
           }}
         />
 
+        {showStocks && (
         <YAxis
           domain={['auto', 'auto']}
           yAxisId="right"
@@ -123,6 +125,7 @@ export default function MultiChart({ data, showMean=true, showSentiments=true, s
             fill: "#b3b3b3ff",
           }}
         />
+        )}
 
         <Tooltip content={<CustomTooltip />} cursor={{ stroke: "#aaa", strokeDasharray: "4 4" }} />
 
@@ -160,7 +163,7 @@ export default function MultiChart({ data, showMean=true, showSentiments=true, s
           <Line
             yAxisId="left"
             type="monotone"
-            dataKey={legends[3]}
+            dataKey={legends[4]}
             stroke="#ce872bff"
             strokeWidth={2}
             dot={{
@@ -199,6 +202,31 @@ export default function MultiChart({ data, showMean=true, showSentiments=true, s
                 strokeWidth: 3,
                 fill: "#fff",
                 style: { filter: "drop-shadow(0 0 6px #63f33f)" },
+            cursor: "pointer",
+            onClick: (e: any, payload: any) => handleDotClick(payload.payload),
+            }}
+            />
+          )}
+          {showPolymarket && (
+            <Line
+            yAxisId="left"
+            type="monotone"
+            dataKey={legends[3]}
+            stroke="#126ee7ff"
+            strokeWidth={2}
+            dot={{
+                r: 0.5,
+                stroke: "#fff",
+                strokeWidth: 2,
+            cursor: "pointer",
+            onClick: (e: any, payload: any) => handleDotClick(payload.payload),
+            }}
+            activeDot={{
+                r: 3,
+                stroke: "#126ee7ff",
+                strokeWidth: 3,
+                fill: "#fff",
+                style: { filter: "drop-shadow(0 0 6px #126ee7ff)" },
             cursor: "pointer",
             onClick: (e: any, payload: any) => handleDotClick(payload.payload),
             }}

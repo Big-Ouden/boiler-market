@@ -16,7 +16,7 @@ const CustomizedContent = (props: any) => {
   // Handle undefined change value
   const changeValue = change !== undefined ? change : 0;
   const bgColor = changeValue === 0 ? "#6b7280" : (changeValue > 0 ? "#10b981" : "#ef4444");
-  const opacity = changeValue === 0 ? 0.5 : Math.min(Math.abs(changeValue) / 5, 1);
+  const opacity = changeValue === 0 ? 0.5 : Math.min(Math.abs(changeValue) * 2, 1);
 
   return (
     <g>
@@ -215,42 +215,54 @@ export default function TreemapPage() {
       { ticker: "NET", marketCap: 32 }
     ];
 
-    // 👇 APPELS API PARALLÈLES POUR TOUS LES TICKERS
     const promises = companies.map(async (company) => {
-      try {
-        const res = await fetch(
-          `http://localhost:8000/change/${company.ticker}?timestamp=${timestamp}`
-        );
-        console.log(timestamp);
+    try {
+      // 👇 Ajouter un timeout pour éviter les requêtes qui traînent
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout
 
-        if (!res.ok) {
-          console.warn(`⚠️ Pas de données pour ${company.ticker}`);
-          return {
-            name: company.ticker,
-            value: company.marketCap,
-            change: 0,
-          };
-        }
+      const res = await fetch(
+        `http://localhost:8000/change/${company.ticker}?timestamp=${timestamp}`,
+        { signal: controller.signal }
+      );
 
-        const data = await res.json();
+      clearTimeout(timeoutId);
 
-        return {
-          name: company.ticker,
-          value: company.marketCap,
-          change: data.change_percent, // 👈 VALEUR RÉELLE DE L'API
-        };
-      } catch (err) {
-        console.error(`Erreur pour ${company.ticker}:`, err);
+      if (!res.ok) {
+        // 👇 Log silencieux au lieu de warn
+        console.debug(`No data for ${company.ticker}`);
         return {
           name: company.ticker,
           value: company.marketCap,
           change: 0,
         };
       }
-    });
 
-    return Promise.all(promises);
-  };
+      const data = await res.json();
+
+      return {
+        name: company.ticker,
+        value: company.marketCap,
+        change: data.change_percent,
+      };
+    } catch (err) {
+      // 👇 Gestion d'erreur silencieuse
+      if (err instanceof Error && err.name === 'AbortError') {
+        console.debug(`Timeout for ${company.ticker}`);
+      } else {
+        console.debug(`Error for ${company.ticker}:`, err);
+      }
+
+      return {
+        name: company.ticker,
+        value: company.marketCap,
+        change: 0,
+      };
+    }
+  });
+
+  return Promise.all(promises);
+};
 
   if (loading) {
     return (
