@@ -1,5 +1,5 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 
 type DataPoint = {
   date: Date;
@@ -36,19 +36,27 @@ function CustomTooltip({ active, payload, label }: any) {
             <span className="font-bold text-gray-900">{entry.value}</span>
           </div>
         ))}
+        <p className="text-xs text-gray-500 mt-2 italic">Click to view treemap</p>
       </div>
     );
   }
   return null;
 }
 
-export default function MultiChart({ data }: MultiChartProps, ) {
+export default function MultiChart({ data }: MultiChartProps) {
+  const router = useRouter();
 
-  let legends : Array<string> = [];
+  let legends: Array<string> = [];
   for (let key in data[0]) {
-    legends.push(key)
+    legends.push(key);
   }
- 
+
+  const handleDotClick = (dataPoint: any) => {
+    const date = new Date(dataPoint.date);
+    const timestamp = date.getTime();
+    router.push(`/treemap?date=${timestamp}`);
+  };
+
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart
@@ -111,7 +119,6 @@ export default function MultiChart({ data }: MultiChartProps, ) {
           }}
         />
 
-        {/* ✨ Custom tooltip with glow */}
         <Tooltip content={<CustomTooltip />} cursor={{ stroke: "#aaa", strokeDasharray: "4 4" }} />
 
         <Legend
@@ -122,45 +129,50 @@ export default function MultiChart({ data }: MultiChartProps, ) {
         />
 
         <Line
-            yAxisId="left"
-            type="monotone"
-            dataKey={legends[1]}
-            stroke="#8884d8"
-            strokeWidth={2}
-            dot={{
-                r: 0.5,
-                stroke: "#fff",
-                strokeWidth: 2,
-            }}
-            activeDot={{
-                r: 3,
-                stroke: "#8884d8",
-                strokeWidth: 3,
-                fill: "#fff",
-                style: { filter: "drop-shadow(0 0 6px #8884d8)" },
-            }}
-            />
+          yAxisId="left"
+          type="monotone"
+          dataKey={legends[1]}
+          stroke="#8884d8"
+          strokeWidth={2}
+          dot={{
+            r: 3,
+            stroke: "#fff",
+            strokeWidth: 2,
+            cursor: "pointer",
+          }}
+          activeDot={{
+            r: 6,
+            stroke: "#8884d8",
+            strokeWidth: 3,
+            fill: "#fff",
+            style: { filter: "drop-shadow(0 0 6px #8884d8)" },
+            cursor: "pointer",
+            onClick: (e: any, payload: any) => handleDotClick(payload.payload),
+          }}
+        />
 
-            <Line
-            yAxisId="right"
-            type="monotone"
-            dataKey={legends[2]}
-            stroke="#63f33f"
-            strokeWidth={2}
-            dot={{
-                r: 0.5,
-                stroke: "#fff",
-                strokeWidth: 2,
-            }}
-            activeDot={{
-                r: 3,
-                stroke: "#63f33f",
-                strokeWidth: 3,
-                fill: "#fff",
-                style: { filter: "drop-shadow(0 0 6px #63f33f)" },
-            }}
-            />
-
+        <Line
+          yAxisId="right"
+          type="monotone"
+          dataKey={legends[2]}
+          stroke="#63f33f"
+          strokeWidth={2}
+          dot={{
+            r: 3,
+            stroke: "#fff",
+            strokeWidth: 2,
+            cursor: "pointer",
+          }}
+          activeDot={{
+            r: 6,
+            stroke: "#63f33f",
+            strokeWidth: 3,
+            fill: "#fff",
+            style: { filter: "drop-shadow(0 0 6px #63f33f)" },
+            cursor: "pointer",
+            onClick: (e: any, payload: any) => handleDotClick(payload.payload),
+          }}
+        />
       </LineChart>
     </ResponsiveContainer>
   );
