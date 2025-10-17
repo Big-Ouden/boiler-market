@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Treemap, ResponsiveContainer, Tooltip } from "recharts";
 
@@ -28,8 +28,6 @@ const CustomizedContent = (props: any) => {
         style={{
           fill: bgColor,
           fillOpacity: opacity,
-          stroke: "#fff",
-          strokeWidth: 2,
         }}
       />
       {width > 50 && height > 30 && name && (
@@ -39,20 +37,21 @@ const CustomizedContent = (props: any) => {
             y={y + height / 2 - 8}
             textAnchor="middle"
             fill="#fff"
-            fontSize={12}
+            fontSize={16}
             fontWeight="bold"
-            style={{ pointerEvents: "none" }}
+            style={{ pointerEvents: "none", fontFamily: "system-ui, -apple-system, sans-serif" }}
             dominantBaseline="middle"
           >
             {name}
           </text>
           <text
             x={x + width / 2}
-            y={y + height / 2 + 8}
+            y={y + height / 2 + 10}
             textAnchor="middle"
             fill="#fff"
-            fontSize={10}
-            style={{ pointerEvents: "none" }}
+            fontSize={14}
+            fontWeight="600"
+            style={{ pointerEvents: "none", fontFamily: "system-ui, -apple-system, sans-serif" }}
             dominantBaseline="middle"
           >
             {changeValue >= 0 ? "+" : ""}{changeValue.toFixed(2)}%
@@ -68,10 +67,10 @@ const CustomTooltip = ({ active, payload }: any) => {
     const data = payload[0].payload;
     const changeValue = data.change !== undefined ? data.change : 0;
     return (
-      <div className="rounded-lg shadow-lg bg-white/95 backdrop-blur-md p-3 border border-gray-200">
-        <p className="font-bold text-gray-900">{data.name}</p>
-        <p className="text-gray-700">Market Cap: ${data.value.toLocaleString()}B</p>
-        <p className={`font-semibold ${changeValue >= 0 ? "text-green-600" : "text-red-600"}`}>
+      <div className="rounded-lg shadow-lg bg-gray-900/95 backdrop-blur-md p-3 border border-gray-700">
+        <p className="font-bold text-white">{data.name}</p>
+        <p className="text-gray-300">Market Cap: ${data.value.toLocaleString()}B</p>
+        <p className={`font-semibold ${changeValue >= 0 ? "text-green-400" : "text-red-400"}`}>
           Change: {changeValue >= 0 ? "+" : ""}{changeValue.toFixed(2)}%
         </p>
       </div>
@@ -82,6 +81,7 @@ const CustomTooltip = ({ active, payload }: any) => {
 
 export default function TreemapPage() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const dateParam = searchParams.get("date");
   const [stockData, setStockData] = useState<StockData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -227,41 +227,55 @@ export default function TreemapPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-xl">Loading treemap data...</div>
+      <div className="flex items-center justify-center h-screen bg-background">
+        <div className="text-xl text-white">Loading treemap data...</div>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-screen flex flex-col p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold mb-2">NASDAQ Top 100 Treemap</h1>
-        <p className="text-gray-400">Date: {displayDate}</p>
-        <p className="text-sm text-gray-500 mt-2">
-          Green indicates positive change, red indicates negative change. 
+    <section className="flex flex-col items-center justify-center gap-4 w-full h-[85vh]">
+      <div className="bg-blue-970 flex flex-col items-center justify-center gap-5 w-full h-full rounded-xl shadow-lg border border-gray-700 p-6">
+        <div className="w-full flex items-center justify-between mb-2">
+          <button
+            onClick={() => router.back()}
+            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg border border-gray-600 transition-colors"
+          >
+            ← Back
+          </button>
+          <div className="flex-1 text-center">
+            <h1 className="text-3xl font-bold text-white">
+              What the market thinks about <span className="text-green-400">$NASDAQ</span>
+            </h1>
+            <p className="text-gray-400 mt-1">Date: {displayDate}</p>
+          </div>
+          <div className="w-24"></div>
+        </div>
+        
+        <p className="text-sm text-gray-400">
+          Green indicates positive change, red indicates negative change, grey indicates no change.
           Intensity represents magnitude of change. Square sizes are proportional to market capitalization.
         </p>
+        
+        <div className="flex-1 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <Treemap
+              data={stockData}
+              dataKey="value"
+              stroke="#1f2937"
+              fill="#8884d8"
+              content={<CustomizedContent />}
+              isAnimationActive={!hasAnimated}
+              animationDuration={800}
+              animationBegin={0}
+              animationEasing="ease-out"
+              style={{ shapeRendering: "crispEdges", textRendering: "geometricPrecision" }}
+            >
+              <Tooltip content={<CustomTooltip />} />
+            </Treemap>
+          </ResponsiveContainer>
+        </div>
       </div>
-      
-      <div className="flex-1">
-        <ResponsiveContainer width="100%" height="100%">
-          <Treemap
-            data={stockData}
-            dataKey="value"
-            stroke="#fff"
-            fill="#8884d8"
-            content={<CustomizedContent />}
-            isAnimationActive={!hasAnimated}
-            animationDuration={800}
-            animationBegin={0}
-            animationEasing="ease-out"
-            style={{ shapeRendering: "crispEdges", textRendering: "geometricPrecision" }}
-          >
-            <Tooltip content={<CustomTooltip />} />
-          </Treemap>
-        </ResponsiveContainer>
-      </div>
-    </div>
+    </section>
   );
 }
