@@ -44,7 +44,7 @@ def insert_asset_resilient(ticker: str):
 
 def insert_historical_resilient(ticker: str, df: pd.DataFrame, interval: str):
     """
-    Insère les historiques OHLC en évitant les doublons.
+    Insère les historiques OHLC en évitant les doublons grâce à un UPSERT.
     """
     session = SessionLocal()
     asset = session.query(Asset).filter_by(ticker=ticker).first()
@@ -66,36 +66,42 @@ def insert_historical_resilient(ticker: str, df: pd.DataFrame, interval: str):
 
     df = df.dropna(subset=["Datetime"])
 
-    inserted = 0
+    interval_enum = IntervalEnum.minute if interval == "1m" else IntervalEnum.day
+
+    # Préparer les valeurs à insérer
+    values_to_insert = []
     for _, row in df.iterrows():
-        # Vérifie si entrée existe déjà
-        exists = session.query(HistoricalPrice).filter_by(
-            asset_id=asset.id,
-            datetime=pd.to_datetime(row["Datetime"]),
-            interval_type=IntervalEnum.minute if interval == "1m" else IntervalEnum.day
-        ).first()
-        if exists:
-            continue
+        values_to_insert.append({
+            "asset_id": asset.id,
+            "datetime": pd.to_datetime(row["Datetime"]),
+            "open": float(row["Open"]),
+            "high": float(row["High"]),
+            "low": float(row["Low"]),
+            "close": float(row["Close"]),
+            "volume": int(row["Volume"]),
+            "interval_type": interval_enum
+        })
 
-        try:
-            session.add(HistoricalPrice(
-                asset_id=asset.id,
-                datetime=pd.to_datetime(row["Datetime"]),
-                open=float(row["Open"]),
-                high=float(row["High"]),
-                low=float(row["Low"]),
-                close=float(row["Close"]),
-                volume=int(row["Volume"]),
-                interval_type=IntervalEnum.minute if interval == "1m" else IntervalEnum.day
-            ))
-            inserted += 1
-        except Exception as e:
-            print(f"❌ Erreur insertion historique {ticker} à {row.get('Datetime')}: {e}")
-            session.rollback()
+    if not values_to_insert:
+        session.close()
+        print(f"⚠️ Pas de nouvelles lignes à insérer pour {ticker} ({interval})")
+        return
 
-    session.commit()
-    session.close()
-    print(f"✅ {inserted} lignes insérées pour {ticker} ({interval})")
+    stmt = insert(HistoricalPrice).values(values_to_insert)
+    stmt = stmt.on_conflict_do_nothing(
+        index_elements=["asset_id", "datetime", "interval_type"]
+    )
+
+    try:
+        session.execute(stmt)
+        session.commit()
+        print(f"✅ {len(values_to_insert)} lignes traitées pour {ticker} ({interval})")
+    except Exception as e:
+        print(f"❌ Erreur insertion historique {ticker} ({interval}): {e}")
+        session.rollback()
+    finally:
+        session.close()
+
 
 
 def fetch_historical(ticker: str):
