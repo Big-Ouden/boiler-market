@@ -46,7 +46,7 @@ export default function RootLayout({
       >
         <Providers themeProps={{ attribute: "class", defaultTheme: "dark" }}>
           <div className="relative flex flex-col h-screen">
-            {isLandingPage && <Navbar />}
+            {!isLandingPage && <Navbar />}
             <main className={`container mx-auto max-w-[93vw] px-6 flex-grow ${!isLandingPage ? 'pt-6' : ''}`}>
               {children}
             </main>
