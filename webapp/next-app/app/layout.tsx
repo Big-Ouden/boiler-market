@@ -32,6 +32,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Check if the current route is the landing page
+  const isLandingPage = typeof window !== 'undefined' && window.location.pathname === '/';
   
   return (
     <html suppressHydrationWarning lang="en">
@@ -44,13 +46,12 @@ export default function RootLayout({
       >
         <Providers themeProps={{ attribute: "class", defaultTheme: "dark" }}>
           <div className="relative flex flex-col h-screen">
-            <Navbar />
-            <main className="container mx-auto max-w-[93vw] pt-6 px-6 flex-grow">
+            {isLandingPage && <Navbar />}
+            <main className={`container mx-auto max-w-[93vw] px-6 flex-grow ${!isLandingPage ? 'pt-6' : ''}`}>
               {children}
             </main>
             <footer className="w-full flex items-center justify-center py-3">
-                
-                <p className="text-default-600">Powered by <span className="bg-gradient-to-tr from-blue-boiler-dark to-blue-boiler-light bg-clip-text text-transparent font-bold">Boilermarket</span></p>
+              <p className="text-default-600">Powered by <span className="bg-gradient-to-tr from-blue-boiler-dark to-blue-boiler-light bg-clip-text text-transparent font-bold">Boilermarket</span></p>
             </footer>
           </div>
         </Providers>

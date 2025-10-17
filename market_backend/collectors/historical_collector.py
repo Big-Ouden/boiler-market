@@ -1,6 +1,7 @@
 import pandas as pd
 import yfinance as yf
 from database.db_utils import insert_asset, insert_historical
+from utils.utils import load_tickers
 
 
 def fetch_historical(ticker: str):
@@ -21,9 +22,9 @@ def fetch_historical(ticker: str):
     df_minute.reset_index(inplace=True)
     insert_historical(ticker, df_minute, interval="1m")
 
+
 if __name__ == "__main__":
-    tickers = ["AAPL", "MSFT", "TSLA", "NDX"]  # Exemples
+    tickers = load_tickers()
     for ticker in tickers:
         fetch_historical(ticker)
         print(f"Données historiques insérées pour {ticker}")
-

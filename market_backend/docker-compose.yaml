@@ -33,12 +33,29 @@ services:
   backend:
     build: .
     container_name: market-backend
-    depends_on: [kafka, db]
     environment:
       DATABASE_URL: postgresql+psycopg2://user:password@db:5432/market
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-    ports: [8000:8000]
-    volumes: [.:/app]
     command: uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes: [.:/app]
+    ports: [8000:8000]
+    depends_on: [db, kafka]
+  collector:
+    build: .
+    container_name: market-collector
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    command: python -m collectors.realtime_collector
+    volumes: [.:/app]
+    depends_on: [kafka]
+  consumer:
+    build: .
+    container_name: market-consumer
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      DATABASE_URL: postgresql+psycopg2://user:password@db:5432/market
+    command: python -m consumers.realtime_consumer
+    volumes: [.:/app]
+    depends_on: [kafka, db]
 volumes:
   market-db-data:

@@ -1,7 +1,7 @@
-kafka
+kafka-python==2.2.15
 yfinance
-pandas
-sqlalchemy
-fastapi
-uvicorn[standard]
+SQLAlchemy
 psycopg2-binary
+fastapi
+uvicorn
+

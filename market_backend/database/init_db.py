@@ -4,9 +4,10 @@ from datetime import datetime, timedelta
 import yfinance as yf
 from database.db_utils import init_db, insert_asset, insert_historical
 from sqlalchemy import create_engine, text
+from utils.utils import load_tickers
 
 # --- Liste des tickers à initialiser ---
-TICKERS = ["AAPL", "MSFT", "TSLA", "GOOG", "AMZN", "^NDX"]
+TICKERS = load_tickers()
 
 # --- URL de connexion (même que db_utils) ---
 DATABASE_URL = os.environ.get(
