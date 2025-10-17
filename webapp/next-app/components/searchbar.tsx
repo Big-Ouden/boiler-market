@@ -1,21 +1,19 @@
 "use client";
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { useSearch } from "./searchcontext";
 
 const SEARCH_OPTIONS = [
-  "^NDX",
-  "^GSPC",
-  "^DJI",
-  "AAPL",
-  "MSFT",
-  "GOOGL",
-  "TSLA",
-  "AMZN",
+  "$^NDX",
+  "$GSPC",
+  "$DJI",
+  "$AAPL",
+  "$MSFT",
+  "$GOOGL",
+  "$TSLA",
+  "$AMZN",
 ];
 
 export default function SearchBar() {
-  const { setSymbol } = useSearch();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
 
@@ -30,7 +28,7 @@ export default function SearchBar() {
   };
 
   return (
-    <div className="relative w-full max-w-2xl">
+    <div className="relative w-full max-w-2xl mt-4">
       {/* Animated glow */}
       <div 
         className={`absolute -inset-0.5 bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500 rounded-2xl blur-sm transition-opacity duration-300 ${
