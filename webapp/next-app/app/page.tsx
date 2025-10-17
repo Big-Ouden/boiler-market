@@ -124,6 +124,7 @@ export default function Home() {
   const [showSentiments, setShowSentiments] = useState(true);
   const [showPolymarket, setShowPolymarket] = useState(true);
 
+  const [selectedSymbol, setSelectedSymbol] = useState("^NDX");
 
   useEffect(() => {
     const fetchData = async () => {

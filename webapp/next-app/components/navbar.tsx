@@ -14,6 +14,10 @@ import { Input } from "@heroui/input";
 import { link as linkStyles } from "@heroui/theme";
 import NextLink from "next/link";
 import clsx from "clsx";
+import SearchBar from "@/components/searchbar";
+
+import { SearchProvider } from "./searchcontext";
+
 
 import { siteConfig } from "@/config/site";
 import { ThemeSwitch } from "@/components/theme-switch";
@@ -57,6 +61,12 @@ export const Navbar = () => {
             <p className="text-2xl bg-gradient-to-tr from-blue-boiler-dark to-blue-boiler-light bg-clip-text text-transparent font-bold font-bold text-inherit">Boilermarket</p>
           </NextLink>
         </NavbarBrand>
+        <NavbarContent justify="end" className="gap-4 items-center">
+          <SearchProvider>
+            <SearchBar />
+          </SearchProvider>
+        </NavbarContent>
+
       </NavbarContent>
     </HeroUINavbar>
   );

@@ -33,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   // Check if the current route is the landing page
-  const isLandingPage = typeof window !== 'undefined' && window.location.pathname === '/';
+  const isLandingPage = typeof window !== 'undefined' && window.location.pathname === '/landing';
   
   return (
     <html suppressHydrationWarning lang="en">
