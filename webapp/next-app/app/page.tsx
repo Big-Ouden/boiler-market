@@ -118,6 +118,10 @@ export default function Home() {
           throw new Error(`HTTP error: ${res_stocks.status}`);
         }
 
+        const res_json = await fetch("/marketprobability.json");
+        if (!res_json.ok) throw new Error(`HTTP error: ${res_json.status}`);
+        const localJson = await res_json.json();
+
         const json = await res.json();
         
         const stocks = await res_stocks.json();
@@ -134,6 +138,12 @@ export default function Home() {
         stocks.sort((a,b) => (a.datetime < b.datetime ? -1 : 1 ));
 
         const minLength = Math.min(treatedData.length, stocks.length);
+
+        const polymarketData = localJson.history.map((p: any) => ({
+          date: new Date(p.t * 1000),
+          price: Number(p.p),
+        }));
+
         let finalData : Array<MyDict> = [];
         
         
@@ -156,12 +166,24 @@ export default function Home() {
               dict["sentiments"] = Number(treatedData[i].data1.toPrecision(3));
               dict["stocks"] = stocks[j].open.toPrecision(7);
               
+              const poly = polymarketData.find(
+                (p) => p.date.getTime() === treatedData[i].date.getTime()
+              );
+              if (poly) {
+                dict["polymarket"] = Number(poly.price.toPrecision(5));
+              } else {
+                dict["polymarket"] = null;
+              }
+              
               finalData.push(dict);
             }
             
           }
           //console.debug(final_date);
         }
+
+
+
         for (let i = 0; i < finalData.length; i++)
         {
           finalData[i]["MA5 sentiments"] = get_mean(finalData, 3, i, "sentiments").toPrecision(3);

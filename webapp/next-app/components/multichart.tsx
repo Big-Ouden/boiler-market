@@ -1,5 +1,5 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 
 type DataPoint = {
   date: Date;
@@ -39,6 +39,7 @@ function CustomTooltip({ active, payload, label }: any) {
             <span className="font-bold text-gray-900">{entry.value}</span>
           </div>
         ))}
+        <p className="text-xs text-gray-500 mt-2 italic">Click to view treemap</p>
       </div>
     );
   }
@@ -47,11 +48,18 @@ function CustomTooltip({ active, payload, label }: any) {
 
 export default function MultiChart({ data, showMean=true, showSentiments=true, showStocks=true }: MultiChartProps, ) {
   
+  const router = useRouter();
   let legends : Array<string> = [];
   for (let key in data[0]) {
-    legends.push(key)
+    legends.push(key);
   }
- 
+
+  const handleDotClick = (dataPoint: any) => {
+    const date = new Date(dataPoint.date);
+    const timestamp = date.getTime();
+    router.push(`/treemap?date=${timestamp}`);
+  };
+
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart
@@ -116,7 +124,6 @@ export default function MultiChart({ data, showMean=true, showSentiments=true, s
           }}
         />
 
-        {/* ✨ Custom tooltip with glow */}
         <Tooltip content={<CustomTooltip />} cursor={{ stroke: "#aaa", strokeDasharray: "4 4" }} />
 
         <Legend
@@ -144,6 +151,8 @@ export default function MultiChart({ data, showMean=true, showSentiments=true, s
                 strokeWidth: 3,
                 fill: "#fff",
                 style: { filter: "drop-shadow(0 0 6px #8884d8)" },
+            cursor: "pointer",
+            onClick: (e: any, payload: any) => handleDotClick(payload.payload),
             }}
             />
           )}
@@ -165,6 +174,8 @@ export default function MultiChart({ data, showMean=true, showSentiments=true, s
                 strokeWidth: 3,
                 fill: "#fff",
                 style: { filter: "drop-shadow(0 0 6px #8884d8)" },
+            cursor: "pointer",
+            onClick: (e: any, payload: any) => handleDotClick(payload.payload),
             }}
             />
           )}
@@ -179,6 +190,8 @@ export default function MultiChart({ data, showMean=true, showSentiments=true, s
                 r: 0.5,
                 stroke: "#fff",
                 strokeWidth: 2,
+            cursor: "pointer",
+            onClick: (e: any, payload: any) => handleDotClick(payload.payload),
             }}
             activeDot={{
                 r: 3,
@@ -186,6 +199,8 @@ export default function MultiChart({ data, showMean=true, showSentiments=true, s
                 strokeWidth: 3,
                 fill: "#fff",
                 style: { filter: "drop-shadow(0 0 6px #63f33f)" },
+            cursor: "pointer",
+            onClick: (e: any, payload: any) => handleDotClick(payload.payload),
             }}
             />
           )}
