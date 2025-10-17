@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import { isNull } from "util";
 
 import {Spinner} from "@heroui/spinner";
+import { time } from "console";
 
 
 type Message = {
@@ -74,6 +75,24 @@ type DataPoint = {
 
 type MyDict = { [key: string]: any };
 
+function roundToNearestHalfHour(date: Date): Date {
+  const rounded = new Date(date);
+  const minutes = rounded.getMinutes();
+  const seconds = rounded.getSeconds();
+  const milliseconds = rounded.getMilliseconds();
+  
+  // Round to nearest 30 minutes
+  if (minutes < 15) {
+    rounded.setMinutes(0, 0, 0);
+  } else if (minutes < 45) {
+    rounded.setMinutes(30, 0, 0);
+  } else {
+    rounded.setHours(rounded.getHours() + 1);
+    rounded.setMinutes(0, 0, 0);
+  }
+  
+  return rounded;
+}
 
 function get_mean(tab : MyDict[], mean_size : number, index: number, key : string): number {
 
@@ -103,6 +122,7 @@ export default function Home() {
   const [showStocks, setShowStocks] = useState(true);
   const [showMean, setShowMean] = useState(true);
   const [showSentiments, setShowSentiments] = useState(true);
+  const [showPolymarket, setShowPolymarket] = useState(true);
 
 
   useEffect(() => {
@@ -118,10 +138,12 @@ export default function Home() {
           throw new Error(`HTTP error: ${res_stocks.status}`);
         }
 
-        const res_json = await fetch("/marketprobability.json");
-        if (!res_json.ok) throw new Error(`HTTP error: ${res_json.status}`);
-        const localJson = await res_json.json();
+        const market_json = await fetch("/marketprobability.json");
 
+        if (!market_json.ok) throw new Error(`HTTP error: ${market_json.status}`);
+
+        const market_data_obj = await market_json.json();
+        const market_data = market_data_obj.history;
         const json = await res.json();
         
         const stocks = await res_stocks.json();
@@ -138,11 +160,6 @@ export default function Home() {
         stocks.sort((a,b) => (a.datetime < b.datetime ? -1 : 1 ));
 
         const minLength = Math.min(treatedData.length, stocks.length);
-
-        const polymarketData = localJson.history.map((p: any) => ({
-          date: new Date(p.t * 1000),
-          price: Number(p.p),
-        }));
 
         let finalData : Array<MyDict> = [];
         
@@ -166,14 +183,7 @@ export default function Home() {
               dict["sentiments"] = Number(treatedData[i].data1.toPrecision(3));
               dict["stocks"] = stocks[j].open.toPrecision(7);
               
-              const poly = polymarketData.find(
-                (p) => p.date.getTime() === treatedData[i].date.getTime()
-              );
-              if (poly) {
-                dict["polymarket"] = Number(poly.price.toPrecision(5));
-              } else {
-                dict["polymarket"] = null;
-              }
+              
               
               finalData.push(dict);
             }
@@ -181,8 +191,25 @@ export default function Home() {
           }
           //console.debug(final_date);
         }
+        market_data.sort((a,b) => (a.t < b.t ? -1 : 1 ));
 
+        
+        let j = 0;
+        for (let i = 0; i < market_data.length; i++)
+        {
+          const timestamp = Number(market_data[i].t)*1000;
+          const stock_time = new Date(timestamp)
+          const rounded_date = roundToNearestHalfHour(stock_time);
 
+          if( rounded_date.getTime() == finalData[j].date.getTime())
+          {
+            
+            finalData[j]["polymarket TLA"] = Number(market_data[i].p)
+            j+=1;
+          }
+          
+        }
+        
 
         for (let i = 0; i < finalData.length; i++)
         {
@@ -190,7 +217,7 @@ export default function Home() {
         }
 
         //dict["mean_sentiments"] = get_mean(treatedData, 3, i);
-        console.debug(finalData)
+
         setData(finalData);
       } catch (err) {
         console.error("Error fetching data:", err);
@@ -211,7 +238,7 @@ export default function Home() {
                 <h2 className="text-white text-xl font-bold mt-4 ">What the market thinks about <span className="text-green-400">$NASDAQ</span>.</h2> 
                {data.length > 0 ? (
                 <>
-                  <MultiChart data={data} showMean={showMean} showSentiments={showSentiments} showStocks={showStocks}/>
+                  <MultiChart data={data} showMean={showMean} showSentiments={showSentiments} showStocks={showStocks} showPolymarket={showPolymarket}/>
                   <div className="bg-gray-900 rounded-lg p-1 mb-1 flex flex-row gap-4 justify-center shadow-md border border-gray-800">
                     
 
@@ -219,6 +246,7 @@ export default function Home() {
                       src="/polymarket.png"
                       alt="Polymarket logo"
                       size={48}
+                      onClick={() => setShowPolymarket(!showPolymarket)}
                     />
                     <LogoButton
                       src="/stockmarket48.png"
