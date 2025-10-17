@@ -4,6 +4,11 @@ from sqlalchemy import (BigInteger, Column, DateTime, Enum, Float, ForeignKey,
                         Integer, String, func)
 from sqlalchemy.orm import declarative_base, relationship
 
+
+class IntervalEnum(str, Enum):
+    day = "1d"
+    minute = "1m"
+
 Base = declarative_base()
 
 class Asset(Base):
