@@ -12,27 +12,41 @@ sent_data = {}
 
 last_file_content = None  # contenu brut du fichier
 
-
 @router.websocket("/ws/comments")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
     clients.append(websocket)
 
-    # --- Envoie les 20 derniers éléments au moment de la connexion ---
+    # --- Envoie les 20 posts récents avec score >= 50 ---
     file_path = "scraper/posts.json"
     if os.path.exists(file_path):
         try:
             with open(file_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 if isinstance(data, dict):
-                    # Prend les 20 derniers items triés par date si possible
                     items = list(data.items())
-                    if len(items) > 20:
-                        items = items[-20:]
-                    for _, item in items:
+
+                    # Filtrer les posts avec score >= 50
+                    filtered = [
+                        item for item in items
+                        if item[1].get("score", 0) >= 50
+                    ]
+
+                    # Trier par date décroissante (plus récents d'abord)
+                    # en supposant que la clé "date" existe et est comparable
+                    filtered.sort(
+                        key=lambda x: x[1].get("date", ""),
+                        reverse=True
+                    )
+
+                    # Prendre les 20 plus récents
+                    top_items = filtered[:20]
+
+                    # Envoie au client
+                    for _, item in top_items:
                         await websocket.send_json(item)
         except Exception as e:
-            print(f"⚠️ Erreur d'envoi des derniers éléments : {e}")
+            print(f"⚠️ Erreur d'envoi des posts récents : {e}")
 
     # --- Boucle de maintien de connexion ---
     try:
@@ -40,6 +54,7 @@ async def websocket_endpoint(websocket: WebSocket):
             await asyncio.sleep(1)
     except WebSocketDisconnect:
         clients.remove(websocket)
+
 
 
 async def broadcast_json_file(file_path: str):

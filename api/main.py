@@ -7,7 +7,7 @@ import asyncio
 
 from fastapi.middleware.cors import CORSMiddleware
 
-
+process = None
 
 app = FastAPI(title=settings.app_settings.APP_NAME)
 app.include_router(history_router)
@@ -44,6 +44,18 @@ async def run_external_script():
     stderr = await process.stderr.read()
     if stderr:
         print("[UPDATER ERROR]:", stderr.decode())
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    global process
+    if process and process.returncode is None:
+        print("🧹 Arrêt du processus updater...")
+        process.terminate()
+        try:
+            await asyncio.wait_for(process.wait(), timeout=5)
+        except asyncio.TimeoutError:
+            process.kill()
 
 @app.get("/")
 def root():
