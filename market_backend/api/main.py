@@ -112,3 +112,92 @@ async def websocket_realtime(websocket: WebSocket, ticker: str):
     finally:
         session.close()
 
+
+
+@app.get("/change/{ticker}")
+def get_change_at_timestamp(ticker: str, timestamp: str):
+    """
+    Récupère le change (variation en %) pour un ticker à un timestamp donné.
+    
+    Args:
+        ticker: Le symbole du ticker (ex: "AAPL")
+        timestamp: Le timestamp au format ISO 8601 (ex: "2025-10-17T14:30:00")
+                   ou timestamp Unix en millisecondes
+    
+    Returns:
+        {
+            "ticker": str,
+            "datetime": str,
+            "close": float,
+            "prev_close": float,
+            "change": float,
+            "change_percent": float
+        }
+    """
+    session = SessionLocal()
+    
+    try:
+        # Convertir le timestamp en datetime
+        try:
+            # Essayer format ISO 8601
+            target_datetime = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
+        except ValueError:
+            # Essayer timestamp Unix (millisecondes)
+            try:
+                target_datetime = datetime.fromtimestamp(int(timestamp) / 1000)
+            except:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Format de timestamp invalide. Utilisez ISO 8601 ou timestamp Unix (ms)"
+                )
+        
+        # Récupérer l'asset
+        asset = session.query(Asset).filter_by(ticker=ticker).first()
+        if not asset:
+            raise HTTPException(status_code=404, detail=f"Ticker {ticker} introuvable")
+        
+        # Récupérer le prix à la date demandée (ou le plus proche)
+        current_price = session.query(HistoricalPrice).filter(
+            HistoricalPrice.asset_id == asset.id,
+            HistoricalPrice.datetime <= target_datetime
+        ).order_by(HistoricalPrice.datetime.desc()).first()
+        
+        if not current_price:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Aucune donnée trouvée pour {ticker} à cette date"
+            )
+        
+        # Récupérer le prix précédent (jour/heure avant)
+        prev_price = session.query(HistoricalPrice).filter(
+            HistoricalPrice.asset_id == asset.id,
+            HistoricalPrice.datetime < current_price.datetime
+        ).order_by(HistoricalPrice.datetime.desc()).first()
+        
+        if not prev_price:
+            # Pas de donnée précédente, change = 0
+            return {
+                "ticker": ticker,
+                "datetime": current_price.datetime.isoformat(),
+                "close": current_price.close,
+                "prev_close": None,
+                "change": 0.0,
+                "change_percent": 0.0
+            }
+        
+        # Calculer le change
+        change = current_price.close - prev_price.close
+        change_percent = (change / prev_price.close) * 100 if prev_price.close else 0.0
+        
+        return {
+            "ticker": ticker,
+            "datetime": current_price.datetime.isoformat(),
+            "close": current_price.close,
+            "prev_close": prev_price.close,
+            "change": round(change, 2),
+            "change_percent": round(change_percent, 2)
+        }
+        
+    finally:
+        session.close()
+
