@@ -16,7 +16,6 @@ import NextLink from "next/link";
 import clsx from "clsx";
 import SearchBar from "@/components/searchbar";
 
-import { SearchProvider } from "./searchcontext";
 
 
 import { siteConfig } from "@/config/site";
@@ -62,9 +61,7 @@ export const Navbar = () => {
           </NextLink>
         </NavbarBrand>
         <NavbarContent justify="end" className="gap-4 items-center">
-          <SearchProvider>
             <SearchBar />
-          </SearchProvider>
         </NavbarContent>
 
       </NavbarContent>
