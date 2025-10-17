@@ -75,7 +75,7 @@ type DataPoint = {
 type MyDict = { [key: string]: any };
 
 
-function get_mean(tab : MyDict[], mean_size : number, index: number, key : string): number | null {
+function get_mean(tab : MyDict[], mean_size : number, index: number, key : string): number {
 
   let begin = Math.max(index-mean_size, 0);
   let sum = 0.0;
@@ -164,7 +164,7 @@ export default function Home() {
         }
         for (let i = 0; i < finalData.length; i++)
         {
-          finalData[i]["MA5 sentiments"] = get_mean(finalData, 3, i, "sentiments");
+          finalData[i]["MA5 sentiments"] = get_mean(finalData, 3, i, "sentiments").toPrecision(3);
         }
 
         //dict["mean_sentiments"] = get_mean(treatedData, 3, i);
