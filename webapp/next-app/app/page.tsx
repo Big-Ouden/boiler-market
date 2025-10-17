@@ -104,6 +104,7 @@ export default function Home() {
   const [showMean, setShowMean] = useState(true);
   const [showSentiments, setShowSentiments] = useState(true);
 
+  const [selectedSymbol, setSelectedSymbol] = useState("^NDX");
 
   useEffect(() => {
     const fetchData = async () => {
