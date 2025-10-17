@@ -23,7 +23,7 @@ export default function SearchBar() {
 
   const handleSearch = (symbol: string) => {
     setQuery(symbol);
-    setSymbol(symbol);
+    //setSymbol(symbol);
     setFocused(false);
   };
 
