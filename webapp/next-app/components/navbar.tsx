@@ -49,12 +49,12 @@ export const Navbar = () => {
   );
 
   return (
-    <HeroUINavbar maxWidth="xl" position="sticky" className="bg-red">
+    <HeroUINavbar maxWidth="2xl" position="sticky" className="bg-red">
       <NavbarContent justify="start">
         <NavbarBrand className="gap-3 max-w-fit">
           <NextLink className="flex items-center gap-2" href="/">
             <Logo />
-            <p className="font-bold text-inherit">Boilermarket</p>
+            <p className="text-2xl bg-gradient-to-tr from-blue-boiler-dark to-blue-boiler-light bg-clip-text text-transparent font-bold font-bold text-inherit">Boilermarket</p>
           </NextLink>
         </NavbarBrand>
       </NavbarContent>

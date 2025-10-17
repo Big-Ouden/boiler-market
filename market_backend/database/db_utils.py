@@ -45,26 +45,21 @@ def insert_historical(ticker: str, df: pd.DataFrame, interval: str):
         session.close()
         return
 
-    #Gestion du MultiIndex possible de yfinance
+    # --- Gestion du MultiIndex de yfinance ---
     if isinstance(df.columns, pd.MultiIndex):
-        df.columns = [col[0] if col[0] else col[1] for col in df.columns]
+        # Cas yfinance classique : niveau 0 = type de prix, niveau 1 = ticker
+        df.columns = [col[0].capitalize() for col in df.columns]  # Open, High, Low, Close, Volume
+    else:
+        df.columns = [col.capitalize() for col in df.columns]
 
-    # Si la colonne datetime n’existe pas, on la recrée depuis l’index
+    # --- Si la colonne datetime n’existe pas, on la recrée depuis l’index ---
     if "Datetime" not in df.columns and "Date" not in df.columns:
         df.reset_index(inplace=True)
 
-    # Normaliser le nom de la colonne de date
+    # --- Normaliser la colonne de date ---
     if "Date" in df.columns:
         df.rename(columns={"Date": "Datetime"}, inplace=True)
 
-    # Nettoyer les colonnes manquantes
-    expected_cols = ["Datetime", "Open", "High", "Low", "Close", "Volume"]
-    for col in expected_cols:
-        if col not in list(df.columns):
-            df[col] = None
-
-    # Filtrer les lignes sans datetime
-    #print(df.columns)
     df = df.dropna(subset=["Datetime"])
 
     inserted = 0
@@ -88,7 +83,6 @@ def insert_historical(ticker: str, df: pd.DataFrame, interval: str):
     session.commit()
     session.close()
     print(f"{inserted} lignes insérées pour {ticker} ({interval})")
-
 
 # --- Insert tick temps réel ---
 def insert_realtime_tick(msg: dict):
