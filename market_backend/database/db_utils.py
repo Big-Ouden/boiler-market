@@ -11,7 +11,7 @@ from sqlalchemy.orm import sessionmaker
 # --- URL de connexion à la BDD depuis docker-compose ---
 DATABASE_URL = os.environ.get(
     "DATABASE_URL",
-    "postgresql+psycopg2://user:password@localhost:5432/market"
+    "postgresql+psycopg2://user:password@db:5432/market"
 )
 
 # --- Moteur et session SQLAlchemy ---
