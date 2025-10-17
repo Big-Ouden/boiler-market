@@ -78,6 +78,10 @@ export default function Home() {
   const [smaData, setSmaData] = useState<MyDict[]>([]);
   const [showSMA, setShowSMA] = useState(false);
 
+  const [showStocks, setShowStocks] = useState(true);
+  const [showMean, setShowMean] = useState(true);
+  const [showSentiments, setShowSentiments] = useState(true);
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -153,7 +157,7 @@ export default function Home() {
             <div className="bg-blue-970 flex flex-col items-center justify-center gap-5 w-full h-full rounded-xl shadow-lg border border-gray-700">
                 <h2 className="text-white text-xl font-bold mt-4 ">What the market thinks about <span className="text-green-400">$NASDAQ</span>.</h2> 
                {data.length > 0 ? (
-                  <MultiChart data={data} />
+                  <MultiChart data={data} showMean={showMean} showSentiments={showSentiments} showStocks={showStocks}/>
                 ) : (
                   <p>Loading data…</p>
                 )}
@@ -170,16 +174,19 @@ export default function Home() {
                   src="/stockmarket48.png"
                   alt="Stock market logo"
                   size={48}
+                  onClick={() => setShowStocks(!showStocks)}
                 />
                 <LogoButton
                   src="/crowd100.png"
                   alt="Crowd logo"
                   size={48}
+                  onClick={() => setShowSentiments(!showSentiments)}
                 />
                 <LogoButton
                   src="/mean-symbol.png"
                   alt="Mean logo"
                   size={48}
+                  onClick={() => setShowMean(!showMean)}
                 />
                 
               </div>

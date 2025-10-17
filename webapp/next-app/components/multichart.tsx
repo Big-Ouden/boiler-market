@@ -10,6 +10,9 @@ type MyDict = { [key: string]: Number };
 
 type MultiChartProps = {
   data: MyDict[];
+  showStocks?: boolean;
+  showMean?: boolean;
+  showSentiments?: boolean;
 };
 
 function CustomTooltip({ active, payload, label }: any) {
@@ -42,8 +45,8 @@ function CustomTooltip({ active, payload, label }: any) {
   return null;
 }
 
-export default function MultiChart({ data }: MultiChartProps, ) {
-
+export default function MultiChart({ data, showMean=true, showSentiments=true, showStocks=true }: MultiChartProps, ) {
+  
   let legends : Array<string> = [];
   for (let key in data[0]) {
     legends.push(key)
@@ -123,7 +126,8 @@ export default function MultiChart({ data }: MultiChartProps, ) {
           wrapperStyle={{ fontSize: 14, fontWeight: 600, color: "#333" }}
         />
 
-        <Line
+          {showSentiments && (
+          <Line
             yAxisId="left"
             type="monotone"
             dataKey={legends[1]}
@@ -142,7 +146,8 @@ export default function MultiChart({ data }: MultiChartProps, ) {
                 style: { filter: "drop-shadow(0 0 6px #8884d8)" },
             }}
             />
-
+          )}
+          {showStocks && (
             <Line
             yAxisId="right"
             type="monotone"
@@ -162,7 +167,7 @@ export default function MultiChart({ data }: MultiChartProps, ) {
                 style: { filter: "drop-shadow(0 0 6px #63f33f)" },
             }}
             />
-
+          )}
       </LineChart>
     </ResponsiveContainer>
   );
