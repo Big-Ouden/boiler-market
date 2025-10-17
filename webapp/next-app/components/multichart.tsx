@@ -63,7 +63,9 @@ export default function MultiChart({ data }: MultiChartProps, ) {
         <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
 
         <XAxis
+          domain={['auto', 'auto']}
           dataKey="date"
+          interval={6}
           tickFormatter={(date) => {
             const day = date.getDate();
             const month = date.getMonth() + 1;

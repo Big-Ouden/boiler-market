@@ -96,10 +96,6 @@ export default function Home() {
         
         const stocks = await res_stocks.json();
 
-        
-
-        //console.debug(stocks)
-        //console.debug(json)
         const treatedData = Object.entries(json)
           .map(([date, data]) => ({
             date: new Date(date),
@@ -108,11 +104,7 @@ export default function Home() {
           })).sort((a, b) => a.date.getTime() - b.date.getTime());
           
         stocks.sort((a,b) => (a.datetime < b.datetime ? -1 : 1 ));
-        
-        console.debug(treatedData);
-        console.debug(stocks);
 
-        //console.debug(stocks);
         const minLength = Math.min(treatedData.length, stocks.length);
         let finalData : Array<MyDict> = [];
         
@@ -135,22 +127,13 @@ export default function Home() {
               dict["date"] = treatedData[i].date;
               dict["sentiments"] = treatedData[i].data1.toPrecision(3);
               dict["stocks"] = stocks[j].open.toPrecision(7);
- 
 
               finalData.push(dict);
-
-          }
-          
-          
-         
-          
-          
           }
 
+          }
           //console.debug(final_date);
-          
         }
-        console.debug(finalData);
         setData(finalData);
       } catch (err) {
         console.error("Error fetching data:", err);
@@ -189,10 +172,16 @@ export default function Home() {
                   size={48}
                 />
                 <LogoButton
-                  src="/crowd50.png"
+                  src="/crowd100.png"
                   alt="Crowd logo"
                   size={48}
                 />
+                <LogoButton
+                  src="/mean-symbol.png"
+                  alt="Mean logo"
+                  size={48}
+                />
+                
               </div>
 
             </div>      
