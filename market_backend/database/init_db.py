@@ -1,4 +1,5 @@
 import os
+from datetime import datetime, timedelta
 
 import yfinance as yf
 from database.db_utils import init_db, insert_asset, insert_historical
@@ -29,12 +30,15 @@ for ticker in TICKERS:
 print("\nTéléchargement et insertion de l'historique (1 mois, interval 1d)...")
 for ticker in TICKERS:
     try:
-        df = yf.download(ticker, period="1mo", interval="30m", progress=False, auto_adjust=False)
+        days = 8.0
+        begin = datetime.now() - timedelta(days=days)
+        interval = "30m"
+        df = yf.download(ticker, start=begin, end=datetime.now(), interval=interval, progress=False, auto_adjust=False)
         #print(f"DF: {df}")
-
+        
         if not df.empty:
             df.reset_index(inplace=True)
-            insert_historical(ticker, df, interval="1h")
+            insert_historical(ticker, df, interval=interval)
             print(f"Historique inséré pour {ticker} ({len(df)} lignes).")
         else:
             print(f"Aucun historique trouvé pour {ticker}.")

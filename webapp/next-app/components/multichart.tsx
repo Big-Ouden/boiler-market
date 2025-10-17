@@ -6,9 +6,10 @@ type DataPoint = {
   data1: number;
   data2: number;
 };
+type MyDict = { [key: string]: Number };
 
 type MultiChartProps = {
-  data: DataPoint[];
+  data: MyDict[];
 };
 
 function CustomTooltip({ active, payload, label }: any) {
@@ -41,7 +42,13 @@ function CustomTooltip({ active, payload, label }: any) {
   return null;
 }
 
-export default function MultiChart({ data }: MultiChartProps) {
+export default function MultiChart({ data }: MultiChartProps, ) {
+
+  let legends : Array<string> = [];
+  for (let key in data[0]) {
+    legends.push(key)
+  }
+ 
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart
@@ -62,43 +69,45 @@ export default function MultiChart({ data }: MultiChartProps) {
             const month = date.getMonth() + 1;
             return `${day}/${month}`;
           }}
-          tick={{ fontSize: 14, fontWeight: 500, fill: "#333" }}
+          tick={{ fontSize: 14, fontWeight: 500, fill: "#b3b3b3ff" }}
           label={{
             value: "Days",
             position: "insideBottom",
             offset: -10,
             fontSize: 16,
             fontWeight: 600,
-            fill: "#333",
+            fill: "#b3b3b3ff",
           }}
         />
 
         <YAxis
+          domain={['auto', 'auto']}
           yAxisId="left"
-          tick={{ fontSize: 14, fontWeight: 500, fill: "#333" }}
+          tick={{ fontSize: 14, fontWeight: 500, fill: "#b3b3b3ff" }}
           label={{
             angle: -90,
-            value: "Price ($)",
+            value: "Chance (%)",
             position: "insideLeft",
-            offset: 10,
+            offset: 0,
             fontSize: 16,
             fontWeight: 600,
-            fill: "#333",
+            fill: "#b3b3b3ff",
           }}
         />
 
         <YAxis
+          domain={['auto', 'auto']}
           yAxisId="right"
           orientation="right"
-          tick={{ fontSize: 14, fontWeight: 500, fill: "#333" }}
+          tick={{ fontSize: 14, fontWeight: 500, fill: "#b3b3b3ff" }}
           label={{
             angle: 90,
-            value: "Chance (%)",
+            value: "Open price ($)",
             position: "insideRight",
-            offset: 10,
+            offset: -5,
             fontSize: 16,
             fontWeight: 600,
-            fill: "#333",
+            fill: "#b3b3b3ff",
           }}
         />
 
@@ -115,16 +124,16 @@ export default function MultiChart({ data }: MultiChartProps) {
         <Line
             yAxisId="left"
             type="monotone"
-            dataKey="data1"
+            dataKey={legends[1]}
             stroke="#8884d8"
             strokeWidth={2}
             dot={{
-                r: 2.5,
+                r: 0.5,
                 stroke: "#fff",
                 strokeWidth: 2,
             }}
             activeDot={{
-                r: 5,
+                r: 3,
                 stroke: "#8884d8",
                 strokeWidth: 3,
                 fill: "#fff",
@@ -135,16 +144,16 @@ export default function MultiChart({ data }: MultiChartProps) {
             <Line
             yAxisId="right"
             type="monotone"
-            dataKey="data2"
+            dataKey={legends[2]}
             stroke="#63f33f"
             strokeWidth={2}
             dot={{
-                r: 2.5,
+                r: 0.5,
                 stroke: "#fff",
                 strokeWidth: 2,
             }}
             activeDot={{
-                r: 5,
+                r: 3,
                 stroke: "#63f33f",
                 strokeWidth: 3,
                 fill: "#fff",

@@ -69,10 +69,13 @@ type DataPoint = {
   data2: number;
 };
 
+type MyDict = { [key: string]: any };
+
+
 export default function Home() {
 
-  const [data, setData] = useState<DataPoint[]>([]);
-  const [smaData, setSmaData] = useState<DataPoint[]>([]);
+  const [data, setData] = useState<MyDict[]>([]);
+  const [smaData, setSmaData] = useState<MyDict[]>([]);
   const [showSMA, setShowSMA] = useState(false);
 
 
@@ -93,8 +96,10 @@ export default function Home() {
         
         const stocks = await res_stocks.json();
 
-        console.debug(stocks)
-        console.debug(json)
+        
+
+        //console.debug(stocks)
+        //console.debug(json)
         const treatedData = Object.entries(json)
           .map(([date, data]) => ({
             date: new Date(date),
@@ -104,27 +109,48 @@ export default function Home() {
           
         stocks.sort((a,b) => (a.datetime < b.datetime ? -1 : 1 ));
         
+        console.debug(treatedData);
         console.debug(stocks);
+
+        //console.debug(stocks);
         const minLength = Math.min(treatedData.length, stocks.length);
-        let finalData : Array<DataPoint> = [];
-
-        for (let i = 0; i < minLength; i++)
-        { 
-          const newStr : string = stocks[i].datetime;
-          const time_string : string = newStr.replace("T", "");
-          const stock_time = new Date(time_string)
-          // il faut afficher seulement les trucs avec la meme date
-          if(treatedData[i].date.getTime() != (stock_time.getTime()- 30*60*1000)) // - 30 min
+        let finalData : Array<MyDict> = [];
+        
+        
+          
+        for (let i = 0; i < treatedData.length; i++)
+        {
+          for (let j = 0; j < stocks.length; j++)
           {
-            console.debug(stocks[i]);
-          }
-          finalData.push({
-          date: treatedData[i].date,
-          data1: treatedData[i].data1,
-          data2: stocks[i].open,
-        });
-        }
+            const newStr : string = stocks[j].datetime;
+            //const time_string : string = newStr.replace("T", "");
+            const stock_time = new Date(newStr)
+            const decal_stock_time = stock_time.getTime() + 2*60*60*1000
+            // il faut afficher seulement les trucs avec la meme date
+            const final_date = new Date(decal_stock_time);
 
+            if (decal_stock_time == (treatedData[i].date.getTime()))
+            {
+              const dict : MyDict = {};
+              dict["date"] = treatedData[i].date;
+              dict["sentiments"] = treatedData[i].data1.toPrecision(3);
+              dict["stocks"] = stocks[j].open.toPrecision(7);
+ 
+
+              finalData.push(dict);
+
+          }
+          
+          
+         
+          
+          
+          }
+
+          //console.debug(final_date);
+          
+        }
+        console.debug(finalData);
         setData(finalData);
       } catch (err) {
         console.error("Error fetching data:", err);

@@ -107,6 +107,7 @@ class Stock_rumor :
     def get_time(self, time_diff="days"):
         elts = self.day_string.split(" ")
         hours = (elts[1]).split(":")
+        
         if time_diff == "days" :
             return elts[0]
         if time_diff == "hours" :
@@ -117,4 +118,12 @@ class Stock_rumor :
         
         if time_diff == "seconds" :
             return self.day_string
+        
+        if time_diff == "30m":
+            if int(hours[1]) < 30 :
+                return elts[0] + " " + hours[0] + ":" + "0:0"
+            else :
+                return elts[0] + " " + hours[0] + ":" + "30:0"
+
+            
         

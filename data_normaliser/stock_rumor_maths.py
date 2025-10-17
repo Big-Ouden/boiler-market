@@ -34,7 +34,7 @@ class Stock_Rumor_Maths :
 
         for rumor in rumor_list :
             timestamp = rumor.get_time(time_diff)
-
+            
             if timestamp in dico.keys() :
                 dico[timestamp].append(rumor)
             else :

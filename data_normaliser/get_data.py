@@ -29,7 +29,7 @@ for id in messages_id :
     #for elt in data :
     #    f.write(json.dumps(elt.get_json())+'\n')
 
-aggregated = Stock_Rumor_Maths.aggregate(total_data, "hours")
+aggregated = Stock_Rumor_Maths.aggregate(total_data, "30m")
 
 const = 1
 

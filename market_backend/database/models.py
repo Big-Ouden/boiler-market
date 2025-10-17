@@ -6,13 +6,6 @@ from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
 
-
-class IntervalEnum(enum.Enum):
-    day = "1d"
-    minute = "1m"
-    hour = "1h"
-
-
 class Asset(Base):
     __tablename__ = "assets"
     id = Column(Integer, primary_key=True)
@@ -33,7 +26,7 @@ class HistoricalPrice(Base):
     low = Column(Float)
     close = Column(Float)
     volume = Column(BigInteger)
-    interval_type = Column(Enum(IntervalEnum))
+    interval_type = Column(String[3])
     asset = relationship("Asset")
 
 

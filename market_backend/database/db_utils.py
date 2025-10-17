@@ -3,7 +3,7 @@ from datetime import datetime
 
 import pandas as pd
 import yfinance as yf
-from database.models import (Asset, Base, HistoricalPrice, IntervalEnum,
+from database.models import (Asset, Base, HistoricalPrice,
                              RealtimeTick)
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -73,7 +73,7 @@ def insert_historical(ticker: str, df: pd.DataFrame, interval: str):
                 low=float(row["Low"]) ,
                 close=float(row["Close"]) ,
                 volume=int(row["Volume"]) ,
-                interval_type=IntervalEnum.minute if interval == "1h" else IntervalEnum.minute
+                interval_type=interval
             ))
             inserted += 1
         except Exception as e:

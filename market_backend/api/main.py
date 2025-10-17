@@ -42,7 +42,8 @@ def get_historical(ticker: str, days: int = 8):
         print("no Ticker found")
         return {"Error: Ticker not found"}
     prices = session.query(HistoricalPrice).filter(
-        HistoricalPrice.asset_id == asset.id
+        HistoricalPrice.asset_id == asset.id,
+        #HistoricalPrice.datetime >= since
     ).all()
     session.close()
     return [
