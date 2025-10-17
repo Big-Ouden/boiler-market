@@ -53,7 +53,6 @@ def get_comment_rumor(json_comment, type, message = "", comment = ""):
 
     return Stock_rumor(type, date, sentiment["compound"], reliability)
 
-
 # classe pour traiter le json scrappé de reddit
 class Reddit_data_normalizer: 
 
@@ -80,6 +79,7 @@ class Reddit_data_normalizer:
                 for subcomment in subcomments_list :
                     rumors.append(get_comment_rumor(subcomment, self.stock_type, message, comment["body"]))
 
+        
         return rumors
 
 

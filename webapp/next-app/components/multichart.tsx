@@ -10,6 +10,9 @@ type MyDict = { [key: string]: Number };
 
 type MultiChartProps = {
   data: MyDict[];
+  showStocks?: boolean;
+  showMean?: boolean;
+  showSentiments?: boolean;
 };
 
 function CustomTooltip({ active, payload, label }: any) {
@@ -43,10 +46,10 @@ function CustomTooltip({ active, payload, label }: any) {
   return null;
 }
 
-export default function MultiChart({ data }: MultiChartProps) {
+export default function MultiChart({ data, showMean=true, showSentiments=true, showStocks=true }: MultiChartProps, ) {
+  
   const router = useRouter();
-
-  let legends: Array<string> = [];
+  let legends : Array<string> = [];
   for (let key in data[0]) {
     legends.push(key);
   }
@@ -71,7 +74,9 @@ export default function MultiChart({ data }: MultiChartProps) {
         <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
 
         <XAxis
+          domain={['auto', 'auto']}
           dataKey="date"
+          interval={6}
           tickFormatter={(date) => {
             const day = date.getDate();
             const month = date.getMonth() + 1;
@@ -128,51 +133,77 @@ export default function MultiChart({ data }: MultiChartProps) {
           wrapperStyle={{ fontSize: 14, fontWeight: 600, color: "#333" }}
         />
 
-        <Line
-          yAxisId="left"
-          type="monotone"
-          dataKey={legends[1]}
-          stroke="#8884d8"
-          strokeWidth={2}
-          dot={{
-            r: 3,
-            stroke: "#fff",
-            strokeWidth: 2,
-            cursor: "pointer",
-          }}
-          activeDot={{
-            r: 6,
-            stroke: "#8884d8",
-            strokeWidth: 3,
-            fill: "#fff",
-            style: { filter: "drop-shadow(0 0 6px #8884d8)" },
-            cursor: "pointer",
-            onClick: (e: any, payload: any) => handleDotClick(payload.payload),
-          }}
-        />
-
-        <Line
-          yAxisId="right"
-          type="monotone"
-          dataKey={legends[2]}
-          stroke="#63f33f"
-          strokeWidth={2}
-          dot={{
-            r: 3,
-            stroke: "#fff",
-            strokeWidth: 2,
-            cursor: "pointer",
-          }}
-          activeDot={{
-            r: 6,
-            stroke: "#63f33f",
-            strokeWidth: 3,
-            fill: "#fff",
-            style: { filter: "drop-shadow(0 0 6px #63f33f)" },
+          {showSentiments && (
+          <Line
+            yAxisId="left"
+            type="monotone"
+            dataKey={legends[1]}
+            stroke="#8884d8"
+            strokeWidth={2}
+            dot={{
+                r: 0.5,
+                stroke: "#fff",
+                strokeWidth: 2,
+            }}
+            activeDot={{
+                r: 3,
+                stroke: "#8884d8",
+                strokeWidth: 3,
+                fill: "#fff",
+                style: { filter: "drop-shadow(0 0 6px #8884d8)" },
             cursor: "pointer",
             onClick: (e: any, payload: any) => handleDotClick(payload.payload),
-          }}
-        />
+            }}
+            />
+          )}
+          {showMean && (
+          <Line
+            yAxisId="left"
+            type="monotone"
+            dataKey={legends[3]}
+            stroke="#ce872bff"
+            strokeWidth={2}
+            dot={{
+                r: 0.5,
+                stroke: "#fff",
+                strokeWidth: 2,
+            }}
+            activeDot={{
+                r: 3,
+                stroke: "#8884d8",
+                strokeWidth: 3,
+                fill: "#fff",
+                style: { filter: "drop-shadow(0 0 6px #8884d8)" },
+            cursor: "pointer",
+            onClick: (e: any, payload: any) => handleDotClick(payload.payload),
+            }}
+            />
+          )}
+          {showStocks && (
+            <Line
+            yAxisId="right"
+            type="monotone"
+            dataKey={legends[2]}
+            stroke="#63f33f"
+            strokeWidth={2}
+            dot={{
+                r: 0.5,
+                stroke: "#fff",
+                strokeWidth: 2,
+            cursor: "pointer",
+            onClick: (e: any, payload: any) => handleDotClick(payload.payload),
+            }}
+            activeDot={{
+                r: 3,
+                stroke: "#63f33f",
+                strokeWidth: 3,
+                fill: "#fff",
+                style: { filter: "drop-shadow(0 0 6px #63f33f)" },
+            cursor: "pointer",
+            onClick: (e: any, payload: any) => handleDotClick(payload.payload),
+            }}
+            />
+          )}
       </LineChart>
     </ResponsiveContainer>
   );

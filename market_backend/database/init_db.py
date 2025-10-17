@@ -2,12 +2,12 @@ import os
 from datetime import datetime, timedelta
 
 import yfinance as yf
-from database.db_utils import init_db, insert_asset, insert_historical
+from database.db_utils_dev import init_db, insert_asset, insert_historical
 from sqlalchemy import create_engine, text
-from utils.utils import load_tickers
+from utils.utils import load_tickers_dev
 
 # --- Liste des tickers à initialiser ---
-TICKERS = load_tickers()
+TICKERS = load_tickers_dev()
 
 # --- URL de connexion (même que db_utils) ---
 DATABASE_URL = os.environ.get(
@@ -34,9 +34,16 @@ for ticker in TICKERS:
         days = 8.0
         begin = datetime.now() - timedelta(days=days)
         interval = "30m"
-        df = yf.download(ticker, start=begin, end=datetime.now(), interval=interval, progress=False, auto_adjust=False)
-        #print(f"DF: {df}")
-        
+        df = yf.download(
+            ticker,
+            start=begin,
+            end=datetime.now(),
+            interval=interval,
+            progress=False,
+            auto_adjust=False,
+        )
+        # print(f"DF: {df}")
+
         if not df.empty:
             df.reset_index(inplace=True)
             insert_historical(ticker, df, interval=interval)

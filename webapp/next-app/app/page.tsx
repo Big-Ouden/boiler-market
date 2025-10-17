@@ -14,7 +14,9 @@ import MultiChart from "@/components/multichart";
 import { LogoButton } from "@/components/logobutton";
 import VerticalCarousel from "@/components/verticalcarousel";
 import { useEffect, useState } from "react";
+import { isNull } from "util";
 
+import {Spinner} from "@heroui/spinner";
 
 
 type Message = {
@@ -67,9 +69,29 @@ type DataPoint = {
   date: Date;
   data1: number;
   data2: number;
+  data3 : number;
 };
 
 type MyDict = { [key: string]: any };
+
+
+function get_mean(tab : MyDict[], mean_size : number, index: number, key : string): number | null {
+
+  let begin = Math.max(index-mean_size, 0);
+  let sum = 0.0;
+
+  for (let i = begin; i < index; i++) {
+    sum += tab[i][key];
+  }
+  
+  if (index < mean_size) 
+  {
+    return sum / (index+1);
+  }
+  else {
+    return sum / mean_size;
+  }
+}
 
 
 export default function Home() {
@@ -78,11 +100,15 @@ export default function Home() {
   const [smaData, setSmaData] = useState<MyDict[]>([]);
   const [showSMA, setShowSMA] = useState(false);
 
+  const [showStocks, setShowStocks] = useState(true);
+  const [showMean, setShowMean] = useState(true);
+  const [showSentiments, setShowSentiments] = useState(true);
+
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await fetch("http://localhost:7000/sentiments/NASDAQ");
+        const res = await fetch("http://localhost:7000/sentiments/NDX");
         if (!res.ok) {
           throw new Error(`HTTP error: ${res.status}`);
         }
@@ -95,24 +121,18 @@ export default function Home() {
         const json = await res.json();
         
         const stocks = await res_stocks.json();
-
         
 
-        //console.debug(stocks)
-        //console.debug(json)
         const treatedData = Object.entries(json)
           .map(([date, data]) => ({
             date: new Date(date),
             data1: Number(data), 
-            data2: Number(data)
+            data2: 0,
+            data3: 0
           })).sort((a, b) => a.date.getTime() - b.date.getTime());
           
         stocks.sort((a,b) => (a.datetime < b.datetime ? -1 : 1 ));
-        
-        console.debug(treatedData);
-        console.debug(stocks);
 
-        //console.debug(stocks);
         const minLength = Math.min(treatedData.length, stocks.length);
         let finalData : Array<MyDict> = [];
         
@@ -133,24 +153,22 @@ export default function Home() {
             {
               const dict : MyDict = {};
               dict["date"] = treatedData[i].date;
-              dict["sentiments"] = treatedData[i].data1.toPrecision(3);
+              dict["sentiments"] = Number(treatedData[i].data1.toPrecision(3));
               dict["stocks"] = stocks[j].open.toPrecision(7);
- 
-
+              
               finalData.push(dict);
-
+            }
+            
           }
-          
-          
-         
-          
-          
-          }
-
           //console.debug(final_date);
-          
         }
-        console.debug(finalData);
+        for (let i = 0; i < finalData.length; i++)
+        {
+          finalData[i]["MA5 sentiments"] = get_mean(finalData, 3, i, "sentiments");
+        }
+
+        //dict["mean_sentiments"] = get_mean(treatedData, 3, i);
+        console.debug(finalData)
         setData(finalData);
       } catch (err) {
         console.error("Error fetching data:", err);
@@ -170,30 +188,42 @@ export default function Home() {
             <div className="bg-blue-970 flex flex-col items-center justify-center gap-5 w-full h-full rounded-xl shadow-lg border border-gray-700">
                 <h2 className="text-white text-xl font-bold mt-4 ">What the market thinks about <span className="text-green-400">$NASDAQ</span>.</h2> 
                {data.length > 0 ? (
-                  <MultiChart data={data} />
+                <>
+                  <MultiChart data={data} showMean={showMean} showSentiments={showSentiments} showStocks={showStocks}/>
+                  <div className="bg-gray-900 rounded-lg p-1 mb-1 flex flex-row gap-4 justify-center shadow-md border border-gray-800">
+                    
+
+                    <LogoButton
+                      src="/polymarket.png"
+                      alt="Polymarket logo"
+                      size={48}
+                    />
+                    <LogoButton
+                      src="/stockmarket48.png"
+                      alt="Stock market logo"
+                      size={48}
+                      onClick={() => setShowStocks(!showStocks)}
+                    />
+                    <LogoButton
+                      src="/crowd100.png"
+                      alt="Crowd logo"
+                      size={48}
+                      onClick={() => setShowSentiments(!showSentiments)}
+                    />
+                    <LogoButton
+                      src="/mean-symbol.png"
+                      alt="Mean logo"
+                      size={48}
+                      onClick={() => setShowMean(!showMean)}
+                    />
+                    
+                  </div>
+                </>
                 ) : (
-                  <p>Loading data…</p>
+                  <Spinner color="success" />
                 )}
             
-              <div className="bg-gray-900 rounded-lg p-1 mb-1 flex flex-row gap-4 justify-center shadow-md border border-gray-800">
-                
-
-                <LogoButton
-                  src="/polymarket.png"
-                  alt="Polymarket logo"
-                  size={48}
-                />
-                <LogoButton
-                  src="/stockmarket48.png"
-                  alt="Stock market logo"
-                  size={48}
-                />
-                <LogoButton
-                  src="/crowd50.png"
-                  alt="Crowd logo"
-                  size={48}
-                />
-              </div>
+              
 
             </div>      
             
