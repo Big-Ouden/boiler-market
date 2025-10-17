@@ -1,3 +1,5 @@
+import React, { useState } from 'react';
+
 interface LogoButtonProps {
   src: string;               
   alt: string;              
@@ -10,11 +12,21 @@ export const LogoButton: React.FC<LogoButtonProps> = ({
   alt,
   onClick,
   size = 32, 
+
 }) => {
+   const [toggled, setToggled] = useState(true);
+
+  const handleClick = () => {
+    setToggled((prev) => !prev);
+    onClick?.();
+  };
+
   return (
     <button
-      onClick={onClick}
-      className="p-2 rounded-lg hover:bg-gray-200 transition-colors"
+      onClick={handleClick}
+      className={`p-2 rounded-lg transition-colors ${
+        toggled ? 'hover:bg-gray-500 bg-gray-600' : 'hover:bg-gray-700'
+      }`}
       aria-label={alt} 
     >
       <img
