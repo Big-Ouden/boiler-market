@@ -5,7 +5,6 @@ interface LogoButtonProps {
   alt: string;              
   onClick?: () => void;      
   size?: number;
-  toggled : boolean;
 }
 
 export const LogoButton: React.FC<LogoButtonProps> = ({
