@@ -14,6 +14,7 @@ import MultiChart from "@/components/multichart";
 import { LogoButton } from "@/components/logobutton";
 import VerticalCarousel from "@/components/verticalcarousel";
 import { useEffect, useState } from "react";
+import { isNull } from "util";
 
 
 
@@ -67,9 +68,29 @@ type DataPoint = {
   date: Date;
   data1: number;
   data2: number;
+  data3 : number;
 };
 
 type MyDict = { [key: string]: any };
+
+
+function get_mean(tab : MyDict[], mean_size : number, index: number, key : string): number | null {
+
+  let begin = Math.max(index-mean_size, 0);
+  let sum = 0.0;
+
+  for (let i = begin; i < index; i++) {
+    sum += tab[i][key];
+  }
+  
+  if (index < mean_size) 
+  {
+    return sum / (index+1);
+  }
+  else {
+    return sum / mean_size;
+  }
+}
 
 
 export default function Home() {
@@ -99,12 +120,14 @@ export default function Home() {
         const json = await res.json();
         
         const stocks = await res_stocks.json();
+        
 
         const treatedData = Object.entries(json)
           .map(([date, data]) => ({
             date: new Date(date),
             data1: Number(data), 
-            data2: Number(data)
+            data2: 0,
+            data3: 0
           })).sort((a, b) => a.date.getTime() - b.date.getTime());
           
         stocks.sort((a,b) => (a.datetime < b.datetime ? -1 : 1 ));
@@ -129,15 +152,22 @@ export default function Home() {
             {
               const dict : MyDict = {};
               dict["date"] = treatedData[i].date;
-              dict["sentiments"] = treatedData[i].data1.toPrecision(3);
+              dict["sentiments"] = Number(treatedData[i].data1.toPrecision(3));
               dict["stocks"] = stocks[j].open.toPrecision(7);
-
+              
               finalData.push(dict);
-          }
-
+            }
+            
           }
           //console.debug(final_date);
         }
+        for (let i = 0; i < finalData.length; i++)
+        {
+          finalData[i]["MA5 sentiments"] = get_mean(finalData, 3, i, "sentiments");
+        }
+
+        //dict["mean_sentiments"] = get_mean(treatedData, 3, i);
+        console.debug(finalData)
         setData(finalData);
       } catch (err) {
         console.error("Error fetching data:", err);
