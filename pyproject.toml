@@ -16,7 +16,10 @@ pydantic = "^2.12.2"
 pydantic-settings = "^2.11.0"
 praw = "^7.8.1"
 pipeline = "^0.1.0"
-
+kafka-python = "^2.2.15"
+yfinance = "^0.2.41"
+SQLAlchemy = "^2.0.27"
+psycopg2-binary = "^2.9.7"
 
 [build-system]
 requires = ["poetry-core"]
