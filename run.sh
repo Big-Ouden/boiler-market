@@ -10,7 +10,11 @@ tmux new-session -d -s $SESSION -n 'Docker'
 
 # Fenêtre 1 : Docker Compose
 tmux send-keys -t $SESSION:Docker 'cd market_backend' C-m
-tmux send-keys -t $SESSION:Docker 'docker compose up' C-m
+tmux send-keys -t $SESSION:Docker 'docker compose up -d' C-m
+tmux send-keys -t $SESSION:Docker 'sleep 10' C-m
+tmux send-keys -t $SESSION:Docker 'docker exec kafka kafka-topics --bootstrap-server localhost:9092 --list | grep -q "^realtime_ticks$" || docker exec kafka kafka-topics --bootstrap-server localhost:9092 --create --topic realtime_ticks --partitions 1 --replication-factor 1' C-m
+tmux send-keys -t $SESSION:Docker 'echo "Topic Kafka prêt!"' C-m
+
 
 # Fenêtre 2 : API Script
 tmux new-window -t $SESSION -n 'API'
