@@ -1,5 +1,5 @@
 <div align="center">
-    <img src="assets/banner.png"></img> </br>
+    <a href⁼"assets/banner.png"> <img src="assets/banner.png"></img></a> </br>
     </br>
     Forget Bloomberg terminals, embrace The Boiler App.
     </p>
@@ -7,6 +7,18 @@
 
 
 ---
+
+## Screenshots
+<div align="center">
+    <a href="assets/dash_1.png"><img src="assets/dash_1.png" width="49%"></a>
+    <a href="assets/dash_2.png"><img src="assets/dash_2.png" width="49%"></a>
+    </br>
+    <a href="assets/dash_3.png"><img src="assets/dash_3.png" width="49%"></a>
+    <a href="assets/dash_5.png"><img src="assets/dash_5.png" width="49%"></a>
+    </br>
+    <a href="assets/treemap.png"><img src="assets/treemap.png" width="100%"></a>
+</div>
+
 
 ## Structure du projet
 
@@ -151,7 +163,7 @@ Une API faite avec `fastapi` avec python permet d'exposer des données de la bdd
 ---
 
 
-
+## Remarques
 
 Pour installer un venv avec tous les packets directement : poetry install
 
